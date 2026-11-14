@@ -1,0 +1,132 @@
+@import './base.css';
+
+/* Press kit: same palette and type, no theatre. Built for skimming and downloading. */
+
+.kit-bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 20px var(--gutter);
+  border-bottom: 1px solid var(--stone);
+}
+.kit-bar__mark {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--t-xs);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.kit-bar__back {
+  margin-left: auto;
+  font-size: var(--t-xs);
+  color: var(--ash);
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(140, 128, 121, 0.4);
+}
+.kit-bar__back:hover { color: var(--bone); }
+
+.kit { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter) var(--section); }
+
+.kit-head { padding: clamp(4rem, 9vw, 7rem) 0 clamp(3rem, 6vw, 4.5rem); max-width: 46rem; }
+.kit-title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 5vw, var(--t-2xl));
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.kit-intro { margin-top: 1.25rem; color: var(--bone-dim); }
+
+.kit-h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-m);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.kit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  padding-bottom: clamp(4rem, 8vw, 6rem);
+  border-bottom: 1px solid var(--stone);
+}
+.kit-facts dl { margin: 0; border-top: 1px solid var(--stone); }
+.kit-facts dl > div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--stone);
+  font-size: 1rem;
+}
+.kit-facts dt { color: var(--ash); }
+.kit-facts dd { margin: 0; }
+.kit-facts dd a, .kit-contact a, .kit-footage a { text-underline-offset: 4px; text-decoration-color: var(--ember); }
+.kit-contact { margin-top: 1.5rem; font-size: 1rem; color: var(--bone-dim); }
+.kit-about p { max-width: 62ch; color: var(--bone-dim); }
+.kit-about p + p { margin-top: 1.1em; }
+
+.kit-section { padding-top: clamp(4rem, 8vw, 6rem); }
+.kit-section__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; margin-bottom: 1.75rem; }
+.kit-section__head .kit-h2 { margin: 0; }
+.kit-section__head .btn { margin-left: auto; }
+.kit-note { font-size: var(--t-xs); color: var(--ash); }
+
+.kit-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.kit-logo__swatch {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 7;
+  padding: 12%;
+  border: 1px solid var(--stone);
+}
+.kit-logo--bone .kit-logo__swatch,
+.kit-logo--ember .kit-logo__swatch { background: var(--void); }
+.kit-logo--black .kit-logo__swatch { background: var(--bone); }
+.kit-logo__swatch img { width: 100%; height: auto; }
+.kit-logo__use { margin-top: 10px; font-size: var(--t-xs); color: var(--ash); }
+.kit-logo__files { display: flex; gap: 18px; font-size: var(--t-xs); }
+.kit-logo__files a { text-underline-offset: 4px; text-decoration-color: var(--ember); }
+
+.kit-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+.kit-shot a { display: block; text-decoration: none; }
+.kit-shot img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5102 / 2942;
+  object-fit: cover;
+  background: var(--stone);
+  transition: filter 0.4s var(--ease-ui);
+}
+.kit-shot a:hover img { filter: brightness(1.12); }
+.kit-shot__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: var(--t-xs);
+}
+.kit-shot__dl { color: var(--ash); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(140, 128, 121, 0.4); }
+.kit-shot a:hover .kit-shot__dl { color: var(--ember-hot); text-decoration-color: var(--ember); }
+
+.kit-footage { display: grid; gap: 10px; font-size: 1rem; }
+
+@media (max-width: 900px) {
+  .kit-grid { grid-template-columns: 1fr; }
+  .kit-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kit-logos { grid-template-columns: 1fr; max-width: 28rem; }
+}
+@media (max-width: 560px) {
+  .kit-bar__back { display: none; }
+  .kit-bar .btn { margin-left: auto; }
+  .kit-shots { grid-template-columns: 1fr; }
+  .kit-facts dl > div { grid-template-columns: 7.5rem 1fr; }
+  .kit-section__head .btn { margin-left: 0; }
+}

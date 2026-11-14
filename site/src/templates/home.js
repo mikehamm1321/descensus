@@ -1,0 +1,210 @@
+import { esc, ext, picture, head, icons, footer } from './partials.js';
+
+const FULL_BLEED = '(max-aspect-ratio: 1734/1000) 174vh, 100vw';
+
+export default function home(content, images) {
+  const { site, wishlist, hero, nav, descent, harrowing, world, below, trailer, join } = content;
+  const wish = (cls = '') =>
+    `<a class="btn btn--ember ${cls}" href="${esc(wishlist.url)}"${ext(wishlist.url)}>${esc(wishlist.label)}</a>`;
+
+  const links = [
+    ['descent', nav.descent],
+    ['below', nav.below],
+    ['harrowing', nav.harrowing],
+    ['world', nav.world],
+    ['trailer', nav.trailer],
+    ['join', nav.join],
+  ].map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join('');
+
+  const letters = [...hero.inscription]
+    .map((ch) => `<span class="wordmark__l">${esc(ch)}</span>`)
+    .join('');
+
+  const shotLayout = [
+    { cls: 'shot--wide', sizes: '100vw' },
+    { cls: 'shot--angel', sizes: '(min-width: 900px) 70vw, 140vw' },
+    { cls: 'shot--legionary', sizes: '(min-width: 900px) 72vw, 175vw' },
+  ];
+  const shots = world.shots.map((s, i) => {
+    const l = shotLayout[i] || shotLayout[0];
+    return `
+      <figure class="shot ${l.cls}" data-reveal>
+        <button class="shot__frame" type="button" data-lightbox-open="${i}" aria-label="${esc(world.viewLarger)}: ${esc(s.caption)}">
+          <span class="shot__img" data-parallax>${picture(images, s.image, { alt: s.alt, sizes: l.sizes })}</span>
+          <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
+        </button>
+        <figcaption class="shot__caption">${esc(s.caption)}</figcaption>
+      </figure>`;
+  }).join('');
+
+  const foes = below.enemies.map((e, i) => `
+      <article class="foe ${i % 2 ? 'foe--right' : 'foe--left'}" data-foe data-image="${esc(e.image)}" aria-labelledby="foe-${i}">
+        <div class="foe__media">
+          <span class="foe__img" data-parallax>${picture(images, e.image, { alt: e.alt, sizes: FULL_BLEED })}</span>
+          <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
+        </div>
+        <div class="foe__text">
+          <h3 class="foe__name" id="foe-${i}" style="--chars: ${e.name.length}"><span class="mask"><span class="mask__in">${esc(e.name)}</span></span></h3>
+          <p class="foe__line"><span class="mask"><span class="mask__in">${esc(e.line)}</span></span></p>
+        </div>
+      </article>`).join('');
+
+  const social = join.social.map((s) => `
+          <li><a href="${esc(s.url)}"${ext(s.url)}>${icons[s.name] || ''}<span>${esc(s.name)}</span></a></li>`).join('');
+
+  const body = `
+  <a class="skip" href="#main">${esc(site.skipLink)}</a>
+
+  <header class="nav" data-nav>
+    <div class="nav__inner">
+      <a class="nav__mark" href="#top">${esc(site.name)}</a>
+      <nav class="nav__links" aria-label="Sections"><ul>${links}</ul></nav>
+      ${wish('btn--sm nav__wish')}
+      <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open><span class="nav__menu-icon" aria-hidden="true"></span><span class="nav__menu-label">${esc(nav.menu)}</span></button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="${esc(nav.menu)}" hidden data-menu>
+    <button class="menu__close" type="button" data-menu-close>${icons.close}<span>${esc(nav.close)}</span></button>
+    <nav aria-label="Sections"><ul class="menu__links">${links}</ul></nav>
+    ${wish()}
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__media">
+        ${picture(images, 'hero-poster', { alt: '', sizes: '(max-aspect-ratio: 16/9) 178vh, 100vw', priority: true, cls: 'hero__poster' })}
+        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video data-base="/media/hero"></video>
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__dark" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <h1 class="wordmark" id="hero-title">
+          <span class="sr-only">${esc(site.fullTitle)}</span>
+          <span class="lintel lintel--top intro" aria-hidden="true"></span>
+          <span class="wordmark__letters" aria-hidden="true">${letters}</span>
+          <span class="lintel lintel--bottom intro" aria-hidden="true"></span>
+          <span class="wordmark__sub intro" aria-hidden="true">${esc(hero.subtitle)}</span>
+        </h1>
+        <p class="hero__tagline"><span class="mask"><span class="mask__in intro">${esc(hero.tagline)}</span></span></p>
+        <div class="hero__cta intro">${wish()}</div>
+      </div>
+
+      <div class="hero__controls intro">
+        <button class="ctrl" type="button" aria-pressed="false" data-video-toggle
+          data-label-pause="${esc(hero.videoPause)}" data-label-play="${esc(hero.videoPlay)}" aria-label="${esc(hero.videoPause)}">
+          <span class="ctrl__pause">${icons.pause}</span><span class="ctrl__play">${icons.play}</span>
+        </button>
+        <button class="ctrl" type="button" aria-pressed="false" data-sound${hero.ambience ? '' : ' hidden'}
+          data-src="${esc(hero.ambience)}" data-label-on="${esc(hero.soundOn)}" data-label-off="${esc(hero.soundOff)}" aria-label="${esc(hero.soundOn)}">
+          <span class="ctrl__off">${icons.soundOff}</span><span class="ctrl__on">${icons.soundOn}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="descent" id="descent" aria-labelledby="descent-title" data-descent>
+      <div class="descent__stage">
+        <div class="descent__media">
+          <span class="descent__img">${picture(images, 'corvus-02', { alt: descent.imageAlt, sizes: FULL_BLEED })}</span>
+        </div>
+        <div class="descent__text">
+          <h2 class="sr-only" id="descent-title">${esc(descent.title)}</h2>
+          <div class="descent__lines">
+            ${descent.lines.map((l) => `<p class="descent__line"><span class="mask"><span class="mask__in">${esc(l)}</span></span></p>`).join('\n            ')}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="below" id="below" aria-labelledby="below-title">
+      <header class="section-head">
+        <h2 class="section-title" id="below-title"><span class="mask"><span class="mask__in" data-rise>${esc(below.title)}</span></span></h2>
+      </header>
+      ${foes}
+    </section>
+
+
+    <section class="harrowing" id="harrowing" aria-labelledby="harrowing-title">
+      <header class="section-head">
+        <h2 class="section-title" id="harrowing-title"><span class="mask"><span class="mask__in" data-rise>${esc(harrowing.title)}</span></span></h2>
+      </header>
+      <ul class="pillars">
+        ${harrowing.pillars.map((p) => `<li class="pillar"><h3 class="pillar__name">${esc(p.name)}</h3><p class="pillar__line">${esc(p.line)}</p></li>`).join('\n        ')}
+      </ul>
+      <blockquote class="verse">
+        <p>${esc(harrowing.verse)}</p>
+        <cite>${esc(harrowing.verseSource)}</cite>
+      </blockquote>
+    </section>
+
+
+    <section class="world" id="world" aria-labelledby="world-title">
+      <header class="section-head">
+        <h2 class="section-title" id="world-title"><span class="mask"><span class="mask__in" data-rise>${esc(world.title)}</span></span></h2>
+        <p class="section-intro">${esc(world.intro)}</p>
+      </header>
+      <div class="world__grid">${shots}
+      </div>
+    </section>
+
+    <section class="trailer" id="trailer" aria-labelledby="trailer-title">
+      <header class="section-head">
+        <h2 class="section-title" id="trailer-title"><span class="mask"><span class="mask__in" data-rise>${esc(trailer.title)}</span></span></h2>
+      </header>
+      <div class="trailer__frame" data-trailer data-youtube-id="${esc(trailer.youtubeId)}" data-title="${esc(site.name)}: ${esc(trailer.title)}">
+        ${picture(images, 'trailer-poster', { alt: '', sizes: '(min-width: 1280px) 1200px, 94vw', cls: 'trailer__poster' })}
+        <video class="trailer__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-base="/media/trailer"></video>
+        <div class="trailer__veil" aria-hidden="true"></div>
+        ${trailer.youtubeId
+          ? `<button class="trailer__play" type="button" data-trailer-play>${icons.play}<span>${esc(trailer.play)}</span></button>`
+          : `<p class="trailer__soon">${esc(trailer.comingSoon)}</p>`}
+      </div>
+    </section>
+
+    <section class="join" id="join" aria-labelledby="join-title">
+      <div class="join__inner">
+        <h2 class="section-title" id="join-title"><span class="mask"><span class="mask__in" data-rise>${esc(join.title)}</span></span></h2>
+        <p class="join__body">${esc(join.body)}</p>
+        <form class="signup" action="${esc(join.formEndpoint)}" method="POST" novalidate data-signup
+          data-msg-sending="${esc(join.sending)}" data-msg-success="${esc(join.success)}"
+          data-msg-invalid="${esc(join.invalid)}" data-msg-failed="${esc(join.failed)}">
+          <label class="signup__label" for="signup-email">${esc(join.emailLabel)}</label>
+          <div class="signup__row">
+            <input class="signup__input" id="signup-email" name="email" type="email" inputmode="email"
+              autocomplete="email" required placeholder="${esc(join.emailPlaceholder)}" aria-describedby="signup-status">
+            <button class="btn btn--ember signup__submit" type="submit">${esc(join.submit)}</button>
+          </div>
+          <p class="signup__status" id="signup-status" role="status" aria-live="polite"></p>
+        </form>
+        <h3 class="join__follow">${esc(join.followTitle)}</h3>
+        <ul class="social">${social}
+        </ul>
+      </div>
+    </section>
+  </main>
+  ${footer(content)}
+
+  <dialog class="lightbox" aria-label="${esc(world.title)}" data-lightbox>
+    <figure class="lightbox__figure">
+      <div class="lightbox__img" data-lightbox-img></div>
+      <figcaption class="lightbox__caption" data-lightbox-caption></figcaption>
+    </figure>
+    <button class="lightbox__btn lightbox__close" type="button" data-lightbox-close aria-label="${esc(world.closeLightbox)}">${icons.close}</button>
+    <button class="lightbox__btn lightbox__prev" type="button" data-lightbox-prev aria-label="${esc(world.previous)}">${icons.prev}</button>
+    <button class="lightbox__btn lightbox__next" type="button" data-lightbox-next aria-label="${esc(world.next)}">${icons.next}</button>
+  </dialog>
+
+  <canvas class="embers" aria-hidden="true" data-embers></canvas>
+  <div class="grain" aria-hidden="true"></div>`;
+
+  return {
+    head: head(content, {
+      title: site.title,
+      description: site.description,
+      path: '/',
+      preload: ['/fonts/cinzel-latin-900-normal.woff2'],
+    }),
+    body,
+  };
+}
