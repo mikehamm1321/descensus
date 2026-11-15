@@ -1,5 +1,4 @@
-// Email signup. Posts to the endpoint in content.js (Formspree, Buttondown, ...).
-// Providers that refuse cross-origin requests get a normal form submit instead.
+// Email signup. Posts JSON to the endpoint in content.js (the site's own /api/subscribe).
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -41,18 +40,14 @@ export function initSignup() {
     try {
       const res = await fetch(form.action, {
         method: 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       });
       if (!res.ok) throw Object.assign(new Error('rejected'), { rejected: true });
       form.classList.add('is-done');
       say(msg.msgSuccess, 'success');
       form.reset();
-    } catch (err) {
-      if (!err.rejected && navigator.onLine) {
-        HTMLFormElement.prototype.submit.call(form); // cross-origin provider: let the browser post it
-        return;
-      }
+    } catch {
       say(msg.msgFailed, 'error');
     } finally {
       button.disabled = false;

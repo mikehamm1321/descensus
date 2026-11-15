@@ -26,8 +26,11 @@ export default {
 
   wishlist: {
     label: 'Wishlist on Steam',
-    // Swap in the real Steam store link when the page is live.
-    url: 'https://store.steampowered.com/app/0000000/Descensus/',
+    // Paste the real Steam store link here when the page is live. While this is
+    // empty, every Steam button becomes the email sign-up button below instead.
+    url: '',
+    // Shown in place of the Steam button until there is a Steam page.
+    pendingLabel: 'Get release news',
   },
 
   hero: {
@@ -124,15 +127,15 @@ export default {
   join: {
     title: 'Join the Descent',
     body: 'Release news, playtest invites and new footage. We only write when there is something to show.',
-    // Swap for your Formspree or Buttondown endpoint. The field is sent as "email".
-    // Formspree: 'https://formspree.io/f/yourFormId'
-    // Buttondown: 'https://buttondown.com/api/emails/embed-subscribe/yourName'
-    formEndpoint: 'https://formspree.io/f/your-form-id',
+    // Sign-ups go to the site's own /api/subscribe, which adds them to the Resend list.
+    formEndpoint: '/api/subscribe',
+    // One quiet line under the form.
+    note: 'Occasional updates only. Unsubscribe any time.',
     emailLabel: 'Email address',
     emailPlaceholder: 'you@example.com',
     submit: 'Sign up',
     sending: 'Signing up',
-    success: "You're on the list. Watch for an email from Descensus Studio.",
+    success: "You're on the list. We'll write when there is something to show.",
     invalid: 'Enter an email address like name@example.com.',
     failed: "Sign-up didn't go through. Check your connection and try again.",
     followTitle: 'Follow the descent',
@@ -153,7 +156,7 @@ export default {
   press: {
     title: 'Press kit',
     intro: 'Everything you need to cover Descensus: The Harrowing of Hades. All screenshots and footage are captured in-engine.',
-    contactEmail: 'press@descensusgame.com',
+    contactEmail: 'descensusthegame@gmail.com',
     contactNote: 'For interviews, preview builds and anything else, write to',
     factsTitle: 'Fact sheet',
     facts: [

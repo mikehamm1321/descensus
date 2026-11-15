@@ -4,8 +4,10 @@ const FULL_BLEED = '(max-aspect-ratio: 1734/1000) 174vh, 100vw';
 
 export default function home(content, images) {
   const { site, wishlist, hero, nav, descent, harrowing, world, below, trailer, join } = content;
-  const wish = (cls = '') =>
-    `<a class="btn btn--ember ${cls}" href="${esc(wishlist.url)}"${ext(wishlist.url)}>${esc(wishlist.label)}</a>`;
+  // Until there is a real Steam page, the Steam button becomes the email sign-up button.
+  const wish = (cls = '') => wishlist.url
+    ? `<a class="btn btn--ember ${cls}" href="${esc(wishlist.url)}"${ext(wishlist.url)}>${esc(wishlist.label)}</a>`
+    : `<a class="btn btn--ember ${cls}" href="#join">${esc(wishlist.pendingLabel)}</a>`;
 
   const links = [
     ['descent', nav.descent],
@@ -175,6 +177,8 @@ export default function home(content, images) {
               autocomplete="email" required placeholder="${esc(join.emailPlaceholder)}" aria-describedby="signup-status">
             <button class="btn btn--ember signup__submit" type="submit">${esc(join.submit)}</button>
           </div>
+          <input class="signup__trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="signup__note">${esc(join.note)}</p>
           <p class="signup__status" id="signup-status" role="status" aria-live="polite"></p>
         </form>
         <h3 class="join__follow">${esc(join.followTitle)}</h3>

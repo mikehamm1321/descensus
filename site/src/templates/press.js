@@ -27,7 +27,9 @@ export default function press(content, images) {
   <header class="kit-bar">
     <a class="kit-bar__mark" href="/">${esc(site.name)}</a>
     <a class="kit-bar__back" href="/">${esc(p.back)}</a>
-    <a class="btn btn--ember btn--sm" href="${esc(wishlist.url)}" target="_blank" rel="noopener">${esc(wishlist.label)}</a>
+    ${wishlist.url
+      ? `<a class="btn btn--ember btn--sm" href="${esc(wishlist.url)}" target="_blank" rel="noopener">${esc(wishlist.label)}</a>`
+      : `<a class="btn btn--ember btn--sm" href="/#join">${esc(wishlist.pendingLabel)}</a>`}
   </header>
 
   <main id="main" class="kit">

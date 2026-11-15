@@ -687,6 +687,8 @@
 .signup__input:hover { border-color: #5a4d55; }
 .signup__input:focus-visible { outline: 2px solid var(--halo); outline-offset: 0; border-color: transparent; }
 .signup__input[aria-invalid='true'] { border-color: var(--ember); }
+.signup__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.signup__note { margin-top: 12px; font-size: var(--t-xs); color: var(--bone-dim); }
 .signup__status { min-height: 1.65em; margin-top: 12px; font-size: var(--t-xs); color: var(--bone-dim); }
 .signup__status.is-error { color: var(--ember-hot); }
 .signup__status.is-success { color: var(--halo); }
