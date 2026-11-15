@@ -139,11 +139,11 @@ export default {
     invalid: 'Enter an email address like name@example.com.',
     failed: "Sign-up didn't go through. Check your connection and try again.",
     followTitle: 'Follow the descent',
+    // Only confirmed accounts are listed. Add YouTube or TikTok here when they exist:
+    //   { name: 'YouTube', url: 'https://www.youtube.com/@yourHandle' },
     social: [
-      { name: 'Instagram', url: 'https://www.instagram.com/descensusgame' },
-      { name: 'YouTube', url: 'https://www.youtube.com/@descensusgame' },
-      { name: 'TikTok', url: 'https://www.tiktok.com/@descensusgame' },
-      { name: 'Reddit', url: 'https://www.reddit.com/r/descensus' },
+      { name: 'Instagram', url: 'https://www.instagram.com/descensus.harrowing.of.hades/' },
+      { name: 'Reddit', url: 'https://www.reddit.com/user/descensusthegame/' },
     ],
   },
 
