@@ -13,7 +13,7 @@ export default {
     fullTitle: 'Descensus: The Harrowing of Hades',
     studio: 'Descensus Studio LLC',
     // Full public address of the site, no trailing slash. Used for share previews.
-    url: 'https://descensus.vercel.app',
+    url: 'https://www.descensusthegame.com',
     year: 2026,
     description:
       'Descensus: The Harrowing of Hades is a Christian dark fantasy soulslike built in Unreal Engine 5. Follow Christ into Hades as Corvus, a Roman legionary: battle demons, summon angels, liberate souls, and conquer Hell and death.',
