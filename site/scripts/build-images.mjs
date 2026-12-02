@@ -1,0 +1,194 @@
+// Converts the in-engine screenshots and video posters into responsive AVIF/WebP,
+// builds the press-kit downloads, and typesets the logo, share image and favicon.
+//
+//   node scripts/build-images.mjs                 (everything)
+//   node scripts/build-images.mjs posters brand   (only some stages)
+import { mkdir, readFile, writeFile, copyFile, access, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import sharp from 'sharp';
+import opentype from 'opentype.js';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const SRC = process.env.SRC || path.resolve(ROOT, '../Descensus Assets');
+const IMG = path.join(ROOT, 'public/img');
+const PRESS = path.join(ROOT, 'public/press');
+const FONTS = path.join(ROOT, 'public/fonts');
+const MANIFEST = path.join(ROOT, 'src/generated/images.json');
+
+const WIDTHS = [640, 1024, 1600, 2560];
+const FALLBACK_WIDTH = 1600;
+
+// slug -> source file in "Descensus Assets"
+const SHOTS = {
+  'abyss': 'Descensus_Screenshot_Abyss(4).png',
+  'anathema': 'Descensus_Screenshot_Anathema(1).png',
+  'battle-angel-01': 'Descensus_Screenshot_Battle_Angel_01.png',
+  'battle-angel-02': 'Descensus_Screenshot_Battle_Angel_02.png',
+  'battle-angel-03': 'Descensus_Screenshot_Battle_Angel_03.png',
+  'corvus-01': 'Descensus_Screenshot_Corvus_Armor_01.png',
+  'corvus-02': 'Descensus_Screenshot_Corvus_Armor_02.png',
+  'lost-soul': 'Descensus_Screenshot_Lost_Soul_01.png',
+};
+
+const POSTERS = {
+  'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1440, 1920, 2560] },
+  'trailer-poster': { file: path.join(ROOT, 'scripts/.trailer-poster.png'), widths: [960, 1600] },
+};
+
+const exists = (p) => access(p).then(() => true, () => false);
+
+async function loadManifest() {
+  try { return JSON.parse(await readFile(MANIFEST, 'utf8')); } catch { return {}; }
+}
+
+async function responsive(slug, input, widths, { avif = 52, webp = 74 } = {}) {
+  const meta = await sharp(input).metadata();
+  const ratio = meta.height / meta.width;
+  const out = [];
+  for (const w of widths.filter((w) => w <= meta.width)) {
+    const base = sharp(input).resize({ width: w, kernel: 'lanczos3' });
+    await base.clone().avif({ quality: avif, effort: 6, chromaSubsampling: '4:2:0' }).toFile(path.join(IMG, `${slug}-${w}.avif`));
+    await base.clone().webp({ quality: webp, effort: 5 }).toFile(path.join(IMG, `${slug}-${w}.webp`));
+    out.push(w);
+  }
+  const fb = Math.min(FALLBACK_WIDTH, Math.max(...out));
+  await sharp(input).resize({ width: fb }).jpeg({ quality: 78, mozjpeg: true }).toFile(path.join(IMG, `${slug}-${fb}.jpg`));
+  return { widths: out, fallback: fb, width: meta.width, height: meta.height, ratio: +ratio.toFixed(4) };
+}
+
+async function stageImages(manifest) {
+  for (const [slug, file] of Object.entries(SHOTS)) {
+    manifest[slug] = await responsive(slug, path.join(SRC, file), WIDTHS);
+    console.log('img', slug, manifest[slug].widths.join(','));
+  }
+}
+
+async function stagePosters(manifest) {
+  for (const [slug, { file, widths }] of Object.entries(POSTERS)) {
+    if (!(await exists(file))) { console.warn('skip', slug, '(run build-video.sh first)'); continue; }
+    // Dark frames band easily; a touch more quality keeps the gradients smooth.
+    manifest[slug] = await responsive(slug, file, widths, { avif: 56, webp: 78 });
+    console.log('poster', slug, manifest[slug].widths.join(','));
+  }
+}
+
+async function stagePress() {
+  const dir = path.join(PRESS, 'screenshots');
+  await mkdir(dir, { recursive: true });
+  const files = [];
+  for (const [slug, file] of Object.entries(SHOTS)) {
+    const name = `descensus-${slug}.jpg`;
+    await sharp(path.join(SRC, file)).resize({ width: 3840 }).jpeg({ quality: 88, mozjpeg: true }).toFile(path.join(dir, name));
+    files.push(name);
+  }
+  const zip = path.join(PRESS, 'descensus-screenshots.zip');
+  await rm(zip, { force: true });
+  execFileSync('zip', ['-q', '-j', zip, ...files.map((f) => path.join(dir, f))]);
+  console.log('press', files.length, 'screenshots + zip');
+}
+
+// ---------------------------------------------------------------------------
+// Typeset brand files from the real fonts (no generated imagery).
+// ---------------------------------------------------------------------------
+const fontFile = (pkg, name) => path.join(ROOT, 'node_modules/@fontsource', pkg, 'files', name);
+
+function textPath(font, text, size, tracking) {
+  let x = 0;
+  const parts = [];
+  for (const ch of text) {
+    const glyph = font.charToGlyph(ch);
+    parts.push(glyph.getPath(x, 0, size).toPathData(2));
+    x += (glyph.advanceWidth / font.unitsPerEm) * size + tracking * size;
+  }
+  const advance = x - tracking * size; // no tracking after the last letter
+  const box = font.getPath(text, 0, 0, size).getBoundingBox();
+  return { d: parts.join(''), width: advance, top: box.y1, bottom: box.y2 };
+}
+
+export const LOGO_WEIGHT = 700;
+
+async function stageBrand() {
+  await mkdir(PRESS, { recursive: true });
+  const cinzel = opentype.parse((await readFile(fontFile('cinzel', `cinzel-latin-${LOGO_WEIGHT}-normal.woff`))).buffer);
+  const spectral = opentype.parse((await readFile(fontFile('spectral', 'spectral-latin-300-italic.woff'))).buffer);
+
+  // Logo: DESCENSUS, tracked like the hero inscription.
+  const size = 200;
+  const mark = textPath(cinzel, 'DESCENSUS', size, 0.2);
+  const pad = 40;
+  const w = Math.ceil(mark.width + pad * 2);
+  const h = Math.ceil(mark.bottom - mark.top + pad * 2);
+  const logoSvg = (fill) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><title>Descensus</title>` +
+    `<path fill="${fill}" transform="translate(${pad} ${pad - mark.top})" d="${mark.d}"/></svg>`;
+  for (const [name, fill] of [['bone', '#e8dfd2'], ['black', '#0a0807'], ['ember', '#e65a25']]) {
+    const svg = logoSvg(fill);
+    await writeFile(path.join(PRESS, `descensus-logo-${name}.svg`), svg);
+    await sharp(Buffer.from(svg), { density: 72 * (4000 / w) }).resize({ width: 4000 }).png().toFile(path.join(PRESS, `descensus-logo-${name}.png`));
+  }
+
+  // Share image: Anathema screenshot + wordmark + tagline, 1200x630.
+  const W = 1200, H = 630;
+  const og = textPath(cinzel, 'DESCENSUS', 92, 0.2);
+  const tag = textPath(spectral, 'The Harrowing of Hades', 40, 0);
+  const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0a0807" stop-opacity=".15"/>
+        <stop offset=".45" stop-color="#0a0807" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#0a0807" stop-opacity=".92"/>
+      </linearGradient>
+      <radialGradient id="vig" cx=".5" cy=".45" r=".75">
+        <stop offset=".55" stop-color="#0a0807" stop-opacity="0"/>
+        <stop offset="1" stop-color="#0a0807" stop-opacity=".85"/>
+      </radialGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#fade)"/>
+    <rect width="100%" height="100%" fill="url(#vig)"/>
+    <path fill="#e8dfd2" transform="translate(${(W - og.width) / 2} ${470 - og.bottom})" d="${og.d}"/>
+    <rect x="${W / 2 - 120}" y="492" width="240" height="1" fill="#d9b46a" opacity=".8"/>
+    <path fill="#cfc4b5" transform="translate(${(W - tag.width) / 2} 552)" d="${tag.d}"/>
+  </svg>`;
+  await sharp(path.join(SRC, SHOTS.anathema))
+    .resize(W, H, { fit: 'cover', position: 'attention' })
+    .modulate({ brightness: 0.9 })
+    .composite([{ input: Buffer.from(ogSvg) }])
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(path.join(ROOT, 'public/og-image.jpg'));
+
+  // Favicon: a carved D on the void.
+  const d = textPath(cinzel, 'D', 46, 0);
+  const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0a0807"/>` +
+    `<path fill="#e8dfd2" transform="translate(${(64 - d.width) / 2} ${32 - (d.top + d.bottom) / 2})" d="${d.d}"/>` +
+    `<rect x="14" y="52" width="36" height="2" fill="#e65a25"/></svg>`;
+  await writeFile(path.join(ROOT, 'public/favicon.svg'), favSvg);
+  await sharp(Buffer.from(favSvg), { density: 72 * 3 }).resize(180, 180).png().toFile(path.join(ROOT, 'public/apple-touch-icon.png'));
+  await sharp(Buffer.from(favSvg), { density: 72 }).resize(32, 32).png().toFile(path.join(ROOT, 'public/favicon-32.png'));
+
+  // Film grain tile: plain random noise, tiled at low opacity in CSS.
+  const N = 128;
+  const px = Buffer.alloc(N * N * 2);
+  for (let i = 0; i < N * N; i++) { px[i * 2] = 255; px[i * 2 + 1] = Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 255); }
+  await sharp(px, { raw: { width: N, height: N, channels: 2 } }).png({ compressionLevel: 9 }).toFile(path.join(IMG, 'grain.png'));
+
+  // Self-host the exact font files the CSS asks for, so the wordmark face can be preloaded.
+  await mkdir(FONTS, { recursive: true });
+  const fonts = [
+    ['cinzel', `cinzel-latin-${LOGO_WEIGHT}-normal.woff2`],
+    ['cinzel', 'cinzel-latin-500-normal.woff2'],
+    ['cinzel', 'cinzel-latin-900-normal.woff2'],
+    ['spectral', 'spectral-latin-300-normal.woff2'],
+    ['spectral', 'spectral-latin-300-italic.woff2'],
+  ];
+  for (const [pkg, f] of fonts) await copyFile(fontFile(pkg, f), path.join(FONTS, f));
+  console.log('brand: logo, og-image, favicon, grain, fonts');
+}
+
+const stages = { images: stageImages, posters: stagePosters, press: stagePress, brand: stageBrand };
+const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(stages);
+await mkdir(IMG, { recursive: true });
+await mkdir(path.dirname(MANIFEST), { recursive: true });
+const manifest = await loadManifest();
+for (const s of wanted) await stages[s](manifest);
+await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
