@@ -1,0 +1,68 @@
+import 'lenis/dist/lenis.css';
+import '../css/main.css';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { initHero } from './hero.js';
+import { initReveals } from './reveals.js';
+import { initEmbers } from './embers.js';
+import { initNav } from './nav.js';
+import { initLightbox } from './lightbox.js';
+import { initTrailer } from './trailer.js';
+import { initSignup } from './signup.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Heavy, unhurried scrolling. Touch keeps native scrolling.
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.9 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  root.classList.add('motion');
+}
+
+const lock = (on) => {
+  if (lenis) on ? lenis.stop() : lenis.start();
+  root.style.overflow = on ? 'hidden' : '';
+};
+
+const powerInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function scrollTo(hash) {
+  const target = document.querySelector(hash);
+  if (!target) return;
+  const done = () => {
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  };
+  if (lenis) lenis.scrollTo(target, { duration: 1.8, easing: powerInOut, onComplete: done });
+  else { target.scrollIntoView(); done(); }
+  history.replaceState(null, '', hash);
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || a.hash.length < 2 || a.closest('[data-menu]')) return;
+  e.preventDefault();
+  scrollTo(a.hash);
+});
+
+initHero({ reduced });
+initNav({ scrollTo, lock });
+initLightbox({ lock });
+initTrailer({ reduced });
+initSignup();
+
+if (!reduced) {
+  initReveals();
+  const canvas = document.querySelector('[data-embers]');
+  if (canvas) initEmbers(canvas);
+}
+
+// Images and fonts change heights; re-measure triggers once everything has settled.
+addEventListener('load', () => ScrollTrigger.refresh());
