@@ -1,11 +1,13 @@
 # Status
 
-Updated Dec 2, 2026. A session updates this before it ends.
+Updated Dec 7, 2026. A session updates this before it ends.
 
 ## Now
 - `assets/` (from Descensus-build) and `site/` (from descensus-site) moved in with their history; the site builds.
-- Waiting on Michael: if Vercel project `descensus` builds the site from git, reconnect it to this repo with Root
-  Directory `site`; then archive Descensus-build and descensus-site.
+- Vercel `descensus` builds `site/` from this repo (Dec 7) and skips a build when `site/` did not change.
+- descensus-site is deleted (bundle on the PC). Descensus-build stays: it is the Unreal project's push remote and
+  holds the game branches' LFS files.
+- Dec 7: `AGENTS.md` added at the root, so Codex sessions here get the map and rules.
 
 ## Next
 
