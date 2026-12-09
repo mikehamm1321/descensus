@@ -94,7 +94,8 @@ export default {
     },
   },
 
-  // Who you play. One or two short lines; the picture does the rest.
+  // Who you play. One or two short lines; the picture does the rest. There is no title: kicker and name make
+  // the small line above the words ("You are Corvus").
   corvus: {
     kicker: 'You are',
     name: 'Corvus',
@@ -163,7 +164,9 @@ export default {
 
   below: {
     title: 'What Waits Below',
-    // focus (optional) is the part of the picture to keep in view on a narrow screen: 'left% top%'.
+    // Show, don't tell: the page prints no name over an enemy, only its line. name is read by screen readers
+    // and labels the section. focus (optional) is the part of the picture to keep in view on a narrow screen:
+    // 'left% top%'.
     enemies: [
       {
         name: 'Lost Soul',

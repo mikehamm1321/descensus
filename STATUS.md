@@ -24,7 +24,8 @@ Updated Dec 9, 2026. A session updates this before it ends.
   in-engine combat captures from the Drive folder "Screenshots Combat"; a picture behind each deed of The
   Harrowing; the fall loads in two stages and is re-cut for phones; media URLs carry a version so browsers never
   show a stale picture; the Battle Angel is out of the press kit, and the kit's single-screenshot downloads work
-  (they were 404 on the live site); a 404 page.
+  (they were 404 on the live site); a 404 page. Then, on Michael's word ("show, don't tell"): no title cards
+  naming enemies or Corvus, only the small copy.
 
 ## Next
 - Michael looks at the preview and says what to change, then the branch merges to `main` (that deploys the site).

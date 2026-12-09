@@ -49,17 +49,19 @@ export function initReveals() {
     });
   });
 
-  // Enemies: the image opens, then the name, then the line.
+  // Enemies: the image opens, then its one line comes up. No name on screen: the picture introduces it.
   gsap.utils.toArray('[data-foe]').forEach((foe) => {
     const veil = foe.querySelector('.veil');
-    const [name, line] = foe.querySelectorAll('.mask__in');
-    gsap.set([name, line], { yPercent: 110 });
+    const line = foe.querySelector('.foe__line .mask__in');
+    const num = foe.querySelector('.foe__num');
+    gsap.set(line, { yPercent: 110 });
+    gsap.set(num, { opacity: 0 });
     ScrollTrigger.create({
       trigger: foe, start: 'top 62%', once: true,
       onEnter: () => {
         openVeil(veil);
-        gsap.to(name, { yPercent: 0, duration: 1.8, ease: 'expo.out', delay: 0.7 });
-        gsap.to(line, { yPercent: 0, duration: 1.6, ease: 'expo.out', delay: 1.05 });
+        gsap.to(num, { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 0.7 });
+        gsap.to(line, { yPercent: 0, duration: 1.6, ease: 'expo.out', delay: 0.85 });
       },
     });
   });

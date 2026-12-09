@@ -116,6 +116,9 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   }));
   check('What Waits Below: three in-engine enemies, St. Michael is Cinematic, and the Battle Angel is gone',
     origins.foes.join(' | ') === 'Lost Soul: In-engine | Goat Demon: In-engine | Anathema: In-engine | St. Michael: Cinematic' && !origins.old, JSON.stringify(origins));
+  // Show, don't tell: no title names an enemy or Corvus. The names are there for screen readers only.
+  const titles = await page.evaluate(() => [...document.querySelectorAll('.foe__name, #corvus-title')].map((el) => { const r = el.getBoundingClientRect(); return `${el.textContent.trim()}:${Math.round(r.width)}x${Math.round(r.height)}`; }));
+  check('no title card names an enemy or Corvus (names are for screen readers)', titles.length === 5 && titles.every((t) => /:1x1$/.test(t)), titles.join(' '));
   // No picture on the page is missing: every <img> that has loaded has real pixels.
   const broken = await page.evaluate(async () => {
     const imgs = [...document.querySelectorAll('main img')];

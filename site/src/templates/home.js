@@ -100,8 +100,8 @@ export default function home(content, images, { fall, depth = [], v = '' } = {})
         </div>
         <p class="foe__tag">${origin(e)}</p>
         <div class="foe__text">
+          <h3 class="foe__name sr-only" id="foe-${i}">${esc(e.name)}</h3>
           <p class="foe__num" aria-hidden="true">${NUMERALS[i] || i + 1}</p>
-          <h3 class="foe__name" id="foe-${i}" style="--chars: ${e.name.length}"><span class="mask"><span class="mask__in">${esc(e.name)}</span></span></h3>
           <p class="foe__line"><span class="mask"><span class="mask__in">${esc(e.line)}</span></span></p>
         </div>
       </article>`).join('');
@@ -224,8 +224,8 @@ ${facts.length ? `
         </div>
       </div>` : ''}
       <div class="corvus__text">
-        <p class="corvus__kicker"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.kicker)}</span></span></p>
-        <h2 class="corvus__name" id="corvus-title"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.name)}</span></span></h2>
+        <h2 class="sr-only" id="corvus-title">${esc(corvus.name)}</h2>
+        <p class="corvus__kicker"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.kicker)} ${esc(corvus.name)}</span></span></p>
         ${corvus.lines.map((l) => `<p class="corvus__line">${esc(l)}</p>`).join('\n        ')}
         ${gear.length ? `<h3 class="sr-only">${esc(corvus.gearTitle)}</h3>
         <ol class="corvus__gear">

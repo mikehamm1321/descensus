@@ -47,31 +47,19 @@
   background:
     linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 20%),
     linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.55) 13%, rgba(10, 8, 7, 0) 36%),
-    linear-gradient(to right, rgba(10, 8, 7, 0.78) 0%, rgba(10, 8, 7, 0.4) 30%, rgba(10, 8, 7, 0) 50%);
+    linear-gradient(to right, rgba(10, 8, 7, 0.7) 0%, rgba(10, 8, 7, 0.3) 26%, rgba(10, 8, 7, 0) 44%);
 }
 
 .corvus__text { position: relative; max-width: 27rem; }
+/* His name is in the small line above the words, not a title: the portrait introduces him. */
 .corvus__kicker {
   font-family: var(--display);
   font-weight: 500;
-  font-size: var(--t-xs);
+  font-size: clamp(0.875rem, 1.25vw, 1.125rem);
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: var(--halo);
 }
-.corvus__name {
-  width: max-content;
-  margin-top: 0.75rem;
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: clamp(3.25rem, 7.4vw, 7.25rem);
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  /* cold light from behind him, the way the capture is lit */
-  filter: drop-shadow(0 0 0.35em rgba(150, 170, 215, 0.22)) drop-shadow(0 0.03em 0.05em rgba(10, 8, 7, 0.8));
-}
-.corvus__name .mask { padding-block: 0.12em; margin-block: -0.12em; }
 .corvus__line {
   margin-top: clamp(1.25rem, 2.4vw, 2rem);
   font-size: clamp(1.125rem, 1.6vw, 1.4375rem);
@@ -219,7 +207,6 @@
       linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.92) 24%, rgba(10, 8, 7, 0.6) 44%, rgba(10, 8, 7, 0) 62%);
   }
   .corvus__text { max-width: none; width: 100%; }
-  .corvus__name { font-size: clamp(3.25rem, 17vw, 6rem); }
   /* The words stand over his chest here, so the picture carries no marks; the list has a diamond for each. */
   .gear-mark { display: none; }
   .corvus__gear-n {
