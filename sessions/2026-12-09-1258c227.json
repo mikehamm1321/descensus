@@ -1,60 +1,65 @@
 {
- "at": "2026-12-09T05:39:03Z",
+ "at": "2026-12-09T05:55:28Z",
  "repo": "descensus",
  "session": "1258c227-87ee-58e6-bfda-606fd25f1201",
  "lean": {},
- "requests": 38,
- "max_context": 228001,
+ "requests": 59,
+ "max_context": 250663,
  "start_context": 118959,
- "effective": 926429,
+ "effective": 1275390,
  "compactions": 0,
- "usd": 3.7057,
+ "usd": 5.1016,
  "usd_parts": {
-  "fresh": 0.0003,
-  "write": 1.3014,
-  "read": 1.3403,
-  "output": 1.0637
+  "fresh": 0.0005,
+  "write": 1.482,
+  "read": 2.3304,
+  "output": 1.2887
  },
  "asks": 1,
  "quality": {
   "repeats": 0,
   "fail_streaks": 0,
-  "pushes": 0,
-  "bash": 28
+  "pushes": 2,
+  "bash": 42
  },
  "models": {
-  "claude-opus-5-5": 53183
+  "claude-opus-5-5": 64434
  },
  "kinds": {
   "git": {
-   "calls": 1,
-   "tokens": 945,
-   "carried": 34965
+   "calls": 3,
+   "tokens": 1048,
+   "carried": 56710
   },
   "shell read": {
-   "calls": 6,
-   "tokens": 4171,
-   "carried": 141238
+   "calls": 10,
+   "tokens": 4729,
+   "carried": 233440
   },
   "other shell": {
-   "calls": 20,
-   "tokens": 2215,
-   "carried": 54653
+   "calls": 26,
+   "tokens": 2863,
+   "carried": 107326
   },
   "images": {
-   "calls": 15,
-   "tokens": 22500,
-   "carried": 502500
+   "calls": 18,
+   "tokens": 27000,
+   "carried": 1003500
   },
   "other tools": {
-   "calls": 5,
+   "calls": 6,
    "tokens": 205,
-   "carried": 2423
+   "carried": 6728
   },
   "shell search": {
+   "calls": 3,
+   "tokens": 168,
+   "carried": 2082
+  },
+  "MCP": {
    "calls": 1,
-   "tokens": 41,
-   "carried": 615
+   "tokens": 6,
+   "carried": 6
   }
  }
 }
