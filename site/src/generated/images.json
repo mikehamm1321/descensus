@@ -106,12 +106,12 @@
   "hero-poster": {
     "widths": [
       960,
-      1440,
-      1920
+      1600,
+      2560
     ],
     "fallback": 1600,
-    "width": 1920,
-    "height": 1080,
+    "width": 2560,
+    "height": 1440,
     "ratio": 0.5625
   },
   "trailer-poster": {
@@ -124,18 +124,32 @@
     "height": 1080,
     "ratio": 0.5625
   },
-  "hero-end": {
+  "st-michael": {
     "widths": [
-      960,
-      1440,
-      1920
+      640,
+      1024,
+      1600,
+      2560
     ],
     "fallback": 1600,
-    "width": 1920,
-    "height": 1080,
+    "width": 2560,
+    "height": 1440,
     "ratio": 0.5625
   },
-  "lava-poster": {
+  "st-michael-shrine": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 3840,
+    "height": 2160,
+    "ratio": 0.5625
+  },
+  "harrowing-poster": {
     "widths": [
       960,
       1600,
