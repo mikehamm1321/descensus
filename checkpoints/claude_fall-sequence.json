@@ -1,0 +1,27 @@
+{
+ "at": "2026-12-09T05:39:03Z",
+ "kind": "auto",
+ "repo": "descensus",
+ "session": "1258c227-87ee-58e6-bfda-606fd25f1201",
+ "branch": "claude/fall-sequence",
+ "head": "3563455",
+ "dirty": [
+  "site/package-lock.json",
+  "site/dev/",
+  "site/public/seq/",
+  "site/scripts/build-sequence.config.json",
+  "site/scripts/build-sequence.mjs",
+  "site/src/js/sequence.js"
+ ],
+ "dirty_count": 6,
+ "recent_commits": [
+  "3563455 Add the site redesign brief",
+  "53ac21f Merge pull request #9 from mikehamm1321/agents-md",
+  "5822e3f AGENTS.md for Codex and Claude Code; status after the Dec 7 consolidation",
+  "9f7ddc3 Merge pull request #8 from mikehamm1321/env-examples",
+  "5d097a6 Add .env.example for the site"
+ ],
+ "tasks": [],
+ "context_tokens": 228001,
+ "conversation": "kept on the machine that wrote it"
+}
