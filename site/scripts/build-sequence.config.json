@@ -1,0 +1,19 @@
+{
+  "name": "fall",
+  "fps": 24,
+  "master": { "width": 1920, "height": 1080 },
+  "segments": [
+    { "name": "edge", "file": "ov13_edge_seedance_2_5_t1.mp4", "in": 1.2, "out": 1.7, "step": 2, "blendIn": 0, "phoneFocus": [0.3, 0.33], "still": 1.4 },
+    { "name": "edge-step", "file": "ov13_edge_seedance_2_5_t1.mp4", "in": 1.7, "out": 2.75, "step": 1, "blendIn": 0, "phoneFocus": [0.33, 0.62] },
+    { "name": "fall", "file": "ov4_fall_seedance_2_5_t1.mp4", "in": 0.6, "out": 2.6, "step": 2, "blendIn": 8, "phoneFocus": [0.56, 0.54], "still": 2.3 },
+    { "name": "fall-near", "file": "ov4_fall_seedance_2_5_t1.mp4", "in": 2.6, "out": 4.6, "step": 1, "blendIn": 0, "phoneFocus": [0.54, 0.5] },
+    { "name": "chasm", "file": "op_fall_minimax_h3_t1.mp4", "in": 0.2, "out": 5.1, "step": 2, "blendIn": 10, "phoneFocus": [0.48, 0.46], "still": 3.6 },
+    { "name": "abyss", "file": "abyss_seedance_2_5_t1.mp4", "in": 0.4, "out": 4.0, "step": 2, "blendIn": 12, "phoneFocus": [0.28, 0.3], "still": 1.6 }
+  ],
+  "sets": [
+    { "id": "1920", "width": 1920, "height": 1080, "format": "avif", "quality": 60 },
+    { "id": "1280", "width": 1280, "height": 720, "format": "avif", "quality": 56 },
+    { "id": "p1080", "width": 720, "height": 1080, "crop": "phone", "format": "avif", "quality": 54 }
+  ],
+  "stills": { "widths": [1920, 960], "formats": { "avif": 60, "jpg": 80 } }
+}
