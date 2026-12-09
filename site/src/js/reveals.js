@@ -59,27 +59,4 @@ export function initReveals() {
     });
   });
 
-  initDescent();
-}
-
-/** The Descent: the still is pinned (CSS sticky) and the lines arrive with the scroll. */
-function initDescent() {
-  const section = document.querySelector('[data-descent]');
-  if (!section) return;
-  const img = section.querySelector('.descent__img img');
-  const lines = gsap.utils.toArray(section.querySelectorAll('.descent__line'));
-  const inner = lines.map((l) => l.querySelector('.mask__in'));
-  gsap.set(inner, { yPercent: 110 });
-
-  const tl = gsap.timeline({
-    defaults: { ease: 'power3.out' },
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 1.2 },
-  });
-  // A slow pull-back. 8% is what the largest source covers on a 2x screen; more than that goes soft.
-  tl.fromTo(img, { scale: 1.08 }, { scale: 1, ease: 'none', duration: 1 }, 0);
-  inner.forEach((el, i) => {
-    const at = 0.08 + i * 0.26;
-    tl.to(el, { yPercent: 0, duration: 0.16 }, at);
-    if (i > 0) tl.to(lines[i - 1], { color: ASH, duration: 0.16, ease: 'none' }, at);
-  });
 }

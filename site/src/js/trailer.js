@@ -28,7 +28,7 @@ export function initTrailer({ reduced }) {
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     video?.pause();
-    frame.querySelectorAll('.trailer__veil, [data-trailer-play], video, picture').forEach((n) => n.remove());
+    frame.querySelectorAll('.trailer__veil, .trailer__tag, [data-trailer-play], video, picture').forEach((n) => n.remove());
     frame.append(iframe);
     iframe.focus();
   });

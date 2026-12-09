@@ -19,7 +19,9 @@ export function initLightbox({ lock }) {
     img.loading = 'eager';
     img.removeAttribute('style');
     slot.replaceChildren(pic);
-    caption.textContent = figure.querySelector('figcaption')?.textContent || '';
+    // The caption carries the picture's name and its "In-engine" or "Cinematic" label.
+    const cap = figure.querySelector('figcaption');
+    caption.replaceChildren(...(cap ? cap.cloneNode(true).childNodes : []));
   };
 
   openers.forEach((btn, i) =>

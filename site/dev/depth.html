@@ -38,7 +38,7 @@
     import { picture } from '../src/templates/partials.js';
     import { initDepth } from '../src/js/depth.js';
 
-    const slugs = ['corvus-01', 'anathema', 'corvus-02', 'abyss', 'battle-angel-01', 'battle-angel-02', 'battle-angel-03', 'lost-soul'];
+    const slugs = ['corvus-01', 'anathema', 'st-michael-shrine', 'corvus-02', 'abyss', 'st-michael', 'lost-soul'];
     const FULL_BLEED = '(max-aspect-ratio: 16/9) 178vh, 100vw';
     document.getElementById('stills').innerHTML = slugs.map((slug, i) => `
       <article class="foe ${i % 2 ? 'foe--right' : 'foe--left'}" data-image="${slug}">

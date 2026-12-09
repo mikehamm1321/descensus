@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 
 const root = import.meta.dirname;
 const contentFile = resolve(root, 'content.js');
@@ -22,7 +22,13 @@ function contentPages() {
       const images = JSON.parse(readFileSync(resolve(root, 'src/generated/images.json'), 'utf8'));
       const page = ctx.path.startsWith('/press') ? 'press' : 'home';
       const render = await load(resolve(templateDir, `${page}.js`));
-      const { head, body } = render(content, images);
+      // The fall's frame manifest gives the home page its line cues and stills.
+      const seq = resolve(root, 'public/seq/fall/manifest.json');
+      const fall = existsSync(seq) ? JSON.parse(readFileSync(seq, 'utf8')) : null;
+      // Stills that have a depth map (scripts/build-depth.py) move a little through their own depth.
+      const depthDir = resolve(root, 'public/img/depth');
+      const depth = existsSync(depthDir) ? readdirSync(depthDir).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
+      const { head, body } = render(content, images, { fall, depth });
       return html.replace('<!--head-->', head).replace('<!--body-->', body);
     },
     async generateBundle() {

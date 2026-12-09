@@ -4,6 +4,8 @@
 //   node scripts/build-images.mjs                 (everything)
 //   node scripts/build-images.mjs posters brand   (only some stages: images, posters, press, brand)
 //   SRC=/path/to/masters node scripts/build-images.mjs images
+//   ONLY=st-michael,st-michael-shrine SRC=... node scripts/build-images.mjs images   (only some pictures)
+//   ONLY=trailer-poster node scripts/build-images.mjs posters                        (only one poster)
 import { mkdir, readFile, writeFile, copyFile, access, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -34,27 +36,36 @@ const SHOTS = {
   'lost-soul': ['Descensus_Screenshot_Lost_Soul_01.png'],
 };
 
+// Stills from the cinematics, not captured in-engine. The page labels them "Cinematic", and they stay out
+// of the press kit, whose screenshots are all in-engine.
+//   st-michael         a frame of the St. Michael close-up clip (2560 x 1440), untouched
+//   st-michael-shrine  a frame of the shrine clip (1920 x 1080) restored to 3840 x 2160; see docs/REDESIGN.md
+const CINEMATIC = {
+  'st-michael': ['Descensus_Cinematic_St_Michael.png'],
+  'st-michael-shrine': ['Descensus_Cinematic_St_Michael_Shrine.png'],
+};
+const SOURCES = { ...SHOTS, ...CINEMATIC };
+
 // Dark, smooth frames show compression first. Measured on these captures at 2560 px against the masters:
 // AVIF quality 52 with 4:2:0 colour gave 37 to 40 dB; quality 70 with full-resolution colour gives 42 to 44 dB.
 // The 3840 px files are only fetched by dense screens, where a slightly lower quality is not visible.
 const QUALITY = { avif: 70, avifLarge: 64, webp: 84, jpg: 84 };
 
 const POSTERS = {
-  // The hero film's first frame (what the film starts from) and its last (shown when motion is off).
-  'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1440, 1920] },
-  'hero-end': { file: path.join(ROOT, 'scripts/.hero-end.png'), widths: [960, 1440, 1920] },
-  'lava-poster': { file: path.join(ROOT, 'scripts/.lava-poster.png'), widths: [960, 1600, 2560] },
+  // First frames of the loops: the picture each video fades in over.
+  'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1600, 2560] },
+  'harrowing-poster': { file: path.join(ROOT, 'scripts/.harrowing-poster.png'), widths: [960, 1600, 2560] },
   'trailer-poster': { file: path.join(ROOT, 'scripts/.trailer-poster.png'), widths: [960, 1600] },
 };
 
 const exists = (p) => access(p).then(() => true, () => false);
 
 async function master(slug) {
-  for (const name of SHOTS[slug]) {
+  for (const name of SOURCES[slug]) {
     const file = path.join(SRC, name);
     if (await exists(file)) return file;
   }
-  throw new Error(`No master for "${slug}" in ${SRC} (looked for ${SHOTS[slug].join(', ')})`);
+  throw new Error(`No master for "${slug}" in ${SRC} (looked for ${SOURCES[slug].join(', ')})`);
 }
 
 async function loadManifest() {
@@ -78,8 +89,11 @@ async function responsive(slug, input, widths, q = QUALITY) {
   return { widths: out, fallback: fb, width: meta.width, height: meta.height, ratio: +ratio.toFixed(4) };
 }
 
+const only = (process.env.ONLY || '').split(',').filter(Boolean);
+
 async function stageImages(manifest) {
-  for (const slug of Object.keys(SHOTS)) {
+  for (const slug of Object.keys(SOURCES)) {
+    if (only.length && !only.includes(slug)) continue;
     manifest[slug] = await responsive(slug, await master(slug), WIDTHS);
     console.log('img', slug, manifest[slug].widths.join(','));
   }
@@ -87,6 +101,7 @@ async function stageImages(manifest) {
 
 async function stagePosters(manifest) {
   for (const [slug, { file, widths }] of Object.entries(POSTERS)) {
+    if (only.length && !only.includes(slug)) continue;
     if (!(await exists(file))) { console.warn('skip', slug, '(run build-video.sh first)'); continue; }
     // Dark frames band easily; a touch more quality keeps the gradients smooth.
     manifest[slug] = await responsive(slug, file, widths, { ...QUALITY, avif: 74, webp: 86 });

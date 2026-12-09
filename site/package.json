@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "media": "node scripts/build-images.mjs && sh scripts/build-video.sh"
+    "media": "node scripts/build-images.mjs && sh scripts/build-video.sh",
+    "seq": "node scripts/build-sequence.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.0",

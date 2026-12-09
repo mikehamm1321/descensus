@@ -49,8 +49,8 @@ export default {
     ambience: '',
     soundOn: 'Turn sound on',
     soundOff: 'Turn sound off',
-    videoPause: 'Pause the opening film',
-    videoPlay: 'Play the opening film',
+    videoPause: 'Pause background video',
+    videoPlay: 'Play background video',
   },
 
   nav: {
@@ -66,12 +66,19 @@ export default {
 
   descent: {
     title: 'The Descent',
-    // Revealed one at a time as you scroll. Keep it to two or three lines.
+    // One line per beat of the fall, in the order the pictures run:
+    // He waits in the rift and dives, the legionary follows, Hades comes into view.
     lines: [
       'Between the cross and the empty tomb, Christ descended into Hades.',
-      'Its gates are burning. Its captives wait in chains.',
       'One legionary follows Him down, armed with steel and faith.',
+      'Its gates are burning. Its captives wait in chains.',
     ],
+    // Where the fall ends: the first picture of the game itself.
+    arrival: {
+      kicker: 'Hades',
+      place: 'The Abyss',
+      alt: 'Corvus on a cliff edge above a burning chasm of roots, with crows circling.',
+    },
   },
 
   // Who you play. One or two short lines; the picture does the rest.
@@ -100,11 +107,12 @@ export default {
     title: 'The World',
     intro: 'Ruined temples under a sky of stone, lit only by what is burning.',
     // focus (optional) is the part of the picture to keep in view when the frame crops it: 'left% top%'.
+    // cinematic: true marks a picture that comes from the cinematics, not an in-engine capture.
+    // It gets the "Cinematic" label; every other picture gets "In-engine".
     shots: [
       { image: 'lost-soul', caption: 'Lost Soul', alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight, facing Corvus.' },
-      { image: 'battle-angel-02', caption: 'Battle Angel', alt: 'A winged angel in silver armor stands between two braziers in a cave, arms crossed over a sword.' },
+      { image: 'st-michael', caption: 'St. Michael', cinematic: true, alt: 'St. Michael the archangel in close-up: long hair and a short beard, a gold breastplate with a lion on the chest, a red cape, white wings and a ring of light behind his head, his sword held upright.' },
       { image: 'corvus-02', caption: 'Corvus', focus: '21% 50%', alt: 'Seen from behind, Corvus walks toward firelight at the mouth of a cave, sword and shield in hand, a shaft of pale light beside him.' },
-      { image: 'battle-angel-01', caption: 'A shrine in the deep', alt: 'Corvus looks at a gilded angel statue on a stepped plinth, ringed with candles, against a wall of cut stone.' },
     ],
     viewLarger: 'View larger',
     closeLightbox: 'Close',
@@ -122,10 +130,12 @@ export default {
         alt: 'A winged demon with a burning core waits among fallen Corinthian columns in a ruined Roman temple.',
       },
       {
-        name: 'Battle Angel',
-        line: 'Not everything below is fallen. Heaven keeps a host in the deep.',
-        image: 'battle-angel-03',
-        alt: 'A winged angel in silver armor stands on a stone altar in a shaft of light while Corvus bows before it.',
+        name: 'St. Michael',
+        line: "Not everything below is fallen. The captain of Heaven's host stands in the deep.",
+        image: 'st-michael-shrine',
+        // From the cinematics, so it carries the "Cinematic" label (see world.shots above).
+        cinematic: true,
+        alt: 'St. Michael, a winged archangel in gold armor and a red cape, raises his sword into a shaft of light above a ring of candles while Corvus looks up at him.',
       },
     ],
   },
@@ -213,7 +223,7 @@ export default {
     footageTitle: 'Footage',
     footage: [
       { label: 'Cavern flythrough, 1080p MP4', file: '/press/descensus-flythrough-1080p.mp4' },
-      { label: 'Lava field loop, 1440p MP4', file: '/media/lava-1440.h264.mp4' },
+      { label: 'The Abyss loop, 1440p MP4', file: '/media/hero-1440.h264.mp4' },
     ],
     back: 'Back to the site',
   },

@@ -1,0 +1,183 @@
+/* ==========================================================================
+   The fall: the scroll is the descent.
+   Live (script adds .fall--live): the stage is pinned and a canvas plays the
+   cinematic frames by scroll position, the lines pass one at a time, and the
+   film dissolves into the first in-engine picture, the Abyss.
+   Otherwise (no script, reduced motion, Save-Data, or the frames can't be
+   decoded): a storyboard, one still per line, then the Abyss.
+   ========================================================================== */
+
+.fall { position: relative; background: #000; }
+.fall__canvas { display: none; }
+
+/* ---- Storyboard (the default) ---- */
+
+.fall__beat,
+.fall__arrive {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 82vh;
+  min-height: 82svh;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding: 0 var(--gutter) clamp(3.5rem, 10vh, 6.5rem);
+  text-align: center;
+}
+.fall__beat picture img,
+.fall__arrival img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fall__beat::after,
+.fall__arrive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0) 58%),
+    linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0) 14%);
+}
+.fall__line {
+  max-width: 21em;
+  font-weight: 300;
+  font-size: clamp(1.5rem, 3vw, 2.875rem);
+  line-height: 1.22;
+  text-wrap: balance;
+  color: var(--bone);
+  /* A filter, not text-shadow: a text-shadow would be cut square by the mask the line rises out of. */
+  filter: drop-shadow(0 0 0.45em rgba(0, 0, 0, 0.85)) drop-shadow(0 0.04em 0.08em rgba(0, 0, 0, 0.8));
+}
+.fall__line .mask { padding-block: 0.14em; margin-block: -0.14em; }
+
+.fall__arrival { display: block; }
+.fall__arrive { min-height: 100vh; min-height: 100svh; }
+.fall__kicker {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-xs);
+  letter-spacing: 0.34em;
+  margin-right: -0.34em;
+  text-transform: uppercase;
+  color: var(--halo);
+}
+.fall__place {
+  margin-top: 0.7rem;
+  margin-right: -0.14em;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.75rem, 8.6vw, 8.5rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  filter: drop-shadow(0 0.05em 0.3em rgba(230, 90, 37, 0.45)) drop-shadow(0 0.02em 0.04em rgba(10, 8, 7, 0.8));
+}
+.fall__place .mask { padding-block: 0.12em; margin-block: -0.12em; }
+
+/* What each picture is. In the storyboard every still carries its own tag; live, one pair sits on the stage
+   and changes as the film gives way to the game. */
+.fall__tags,
+.fall__beat-tag { position: absolute; left: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); z-index: 3; }
+.fall__tag--cine { display: none; }
+
+/* ---- Live ---- */
+
+.fall--live { height: 640vh; }
+.fall--live .fall__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.fall--live .fall__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-ui);
+}
+.fall--live .fall__canvas.is-ready { opacity: 1; }
+
+/* Every beat shares the stage. The first beat's still stays underneath as the poster until the frames arrive. */
+.fall--live .fall__beat,
+.fall--live .fall__arrive {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: visible;
+  isolation: auto;
+  padding-bottom: clamp(4.5rem, 15vh, 9rem);
+}
+.fall--live .fall__beat picture { display: none; }
+.fall--live .fall__beat:first-of-type picture { display: block; }
+.fall--live .fall__beat:first-of-type picture img { z-index: -4; }
+.fall--live .fall__beat::after,
+.fall--live .fall__arrive::after { content: none; }
+
+/* One shade for the whole stage, behind the words. */
+.fall--live .fall__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.42) 26%, rgba(0, 0, 0, 0) 52%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 16%);
+}
+.fall--live .fall__arrival {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+}
+.fall--live .fall__arrival img { z-index: 0; }
+.fall--live .fall__arrive { padding-bottom: clamp(5rem, 16vh, 10rem); }
+
+/* How far down: a hairline on the right edge with a mark that sinks as the scroll does. */
+.fall__gauge { display: none; }
+.fall--live .fall__gauge {
+  display: block;
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  z-index: 3;
+  width: 1px;
+  height: min(26vh, 220px);
+  margin-top: calc(min(26vh, 220px) / -2);
+  background: linear-gradient(to bottom, rgba(232, 223, 210, 0), rgba(232, 223, 210, 0.34) 12%, rgba(232, 223, 210, 0.34) 88%, rgba(232, 223, 210, 0));
+}
+.fall__gauge-mark {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  rotate: 45deg;
+  background: var(--halo);
+  box-shadow: 0 0 10px rgba(230, 197, 130, 0.6);
+}
+
+.fall--live .fall__beat-tag { display: none; }
+.fall--live .fall__tag--cine { display: inline-flex; }
+.fall--live .fall__tag--engine { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
+
+@media (max-width: 760px) {
+  .fall--live { height: 560vh; }
+  .fall__line { font-size: clamp(1.375rem, 6vw, 1.75rem); }
+  .fall__place { letter-spacing: 0.08em; margin-right: -0.08em; }
+  /* Keep Corvus on his ledge in the narrow crop. */
+  .fall__arrival img { object-position: 30% 50%; }
+}

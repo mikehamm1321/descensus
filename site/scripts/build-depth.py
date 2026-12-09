@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Depth maps for the site's in-engine screenshots (near = white), used by src/js/depth.js.
+"""Depth maps for the site's stills (near = white), used by src/js/depth.js.
 
 Command (run from site/, with the full-size masters and the model kept OUTSIDE the repo):
 
@@ -29,8 +29,7 @@ import time
 import numpy as np
 from PIL import Image, ImageFilter
 
-SLUGS = ['abyss', 'anathema', 'battle-angel-01', 'battle-angel-02', 'battle-angel-03', 'corvus-01', 'corvus-02',
-         'lost-soul']
+SLUGS = ['abyss', 'anathema', 'corvus-01', 'corvus-02', 'lost-soul', 'st-michael', 'st-michael-shrine']
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 

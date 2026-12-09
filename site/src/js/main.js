@@ -6,6 +6,8 @@ import Lenis from 'lenis';
 import { initHero } from './hero.js';
 import { initReveals } from './reveals.js';
 import { initEmbers } from './embers.js';
+import { initDepth } from './depth.js';
+import { initFall } from './fall.js';
 import { initHarrowing } from './harrowing.js';
 import { initLoops } from './loops.js';
 import { initNav } from './nav.js';
@@ -59,7 +61,10 @@ initNav({ scrollTo, lock });
 initLightbox({ lock });
 initTrailer({ reduced });
 initLoops({ reduced });
+initFall({ reduced });
 initSignup();
+// Headless and remote browsers draw WebGL in software; ?soft=1 lets the depth effect run there for a look.
+initDepth(document, { reduced, allowSoftware: new URLSearchParams(location.search).has('soft') });
 
 if (!reduced) {
   initReveals();

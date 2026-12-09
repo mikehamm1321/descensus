@@ -16,7 +16,8 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   await page.waitForTimeout(4200);
 
   await page.keyboard.press('Tab');
-  await page.waitForTimeout(450); // it slides in over 0.3s
+  // It slides in over 0.3s; wait for it to arrive instead of a fixed time, so a busy machine does not fail this.
+  await page.waitForFunction(() => document.activeElement.getBoundingClientRect().top >= 0, null, { timeout: 3000 }).catch(() => {});
   const skip = await page.evaluate(() => ({ cls: document.activeElement.className, top: document.activeElement.getBoundingClientRect().top }));
   check('first Tab lands on the visible skip link', skip.cls === 'skip' && skip.top >= 0, JSON.stringify(skip));
 
@@ -34,20 +35,20 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const navHidden = await page.evaluate(() => getComputedStyle(document.querySelector('[data-nav]')).visibility);
   check('hidden nav is out of the tab order while over the hero', navHidden === 'hidden', navHidden);
 
-  // The opening film plays once (about four seconds) and holds on its last frame.
+  // The page opens in the game itself: the in-engine Abyss, looping, labelled as such.
   const film = await page.evaluate(() => {
     const v = document.querySelector('[data-hero-video]');
-    return { loop: v.loop, src: v.currentSrc.split('/').pop(), ended: v.ended };
+    return { loop: v.loop, src: v.currentSrc.split('/').pop(), tag: document.querySelector('.hero__tag').textContent.trim() };
   });
-  check('the hero film is the rift, and it does not loop', !film.loop && /^rift-/.test(film.src), JSON.stringify(film));
+  check('the hero is the looping in-engine Abyss, labelled In-engine', film.loop && /^hero-/.test(film.src) && film.tag === 'In-engine', JSON.stringify(film));
 
   await page.keyboard.press('Tab');
   const ctrl = await page.evaluate(() => ({ label: document.activeElement.getAttribute('aria-label'), pressed: document.activeElement.getAttribute('aria-pressed') }));
-  check('then the film control, labelled for what it will do', /^(Pause|Play) the opening film$/.test(ctrl.label), JSON.stringify(ctrl));
+  check('then the video control, labelled for what it will do', /^(Pause|Play) background video$/.test(ctrl.label), JSON.stringify(ctrl));
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({ paused: document.querySelector('[data-hero-video]').paused, pressed: document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') }));
-  check('Enter flips the control, and the film follows it', after.pressed !== ctrl.pressed && after.paused === (after.pressed === 'true'), JSON.stringify({ before: ctrl, after }));
+  check('Enter flips the control, and the video follows it', after.pressed !== ctrl.pressed && after.paused === (after.pressed === 'true'), JSON.stringify({ before: ctrl, after }));
 
   // Tab forward to the first gallery image and open it
   let opened = false;
@@ -58,15 +59,28 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   check('gallery images are reachable by keyboard', opened);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
-  const lb = await page.evaluate(() => ({ open: document.querySelector('[data-lightbox]').open, cap: document.querySelector('[data-lightbox-caption]').textContent }));
-  check('Enter opens the lightbox on that image', lb.open && lb.cap === 'Lost Soul', JSON.stringify(lb));
+  // The lightbox caption carries the picture's name and where it comes from.
+  const caption = () => page.evaluate(() => {
+    const c = document.querySelector('[data-lightbox-caption]');
+    return { open: document.querySelector('[data-lightbox]').open, name: c.querySelector('.shot__name')?.textContent, tag: c.querySelector('.tag')?.textContent };
+  });
+  const lb = await caption();
+  check('Enter opens the lightbox on that image', lb.open && lb.name === 'Lost Soul' && lb.tag === 'In-engine', JSON.stringify(lb));
   await page.keyboard.press('ArrowRight');
-  const cap2 = await page.evaluate(() => document.querySelector('[data-lightbox-caption]').textContent);
-  check('Arrow Right steps to the next image', cap2 === 'Battle Angel', cap2);
+  const lb2 = await caption();
+  check('Arrow Right steps to St. Michael, labelled Cinematic', lb2.name === 'St. Michael' && lb2.tag === 'Cinematic', JSON.stringify(lb2));
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   const back = await page.evaluate(() => ({ open: document.querySelector('[data-lightbox]').open, focus: document.activeElement.getAttribute('data-lightbox-open') }));
   check('Escape closes it and returns focus to the image', !back.open && back.focus === '0', JSON.stringify(back));
+
+  // Every still says where it comes from: St. Michael is from the cinematics, the rest is the game.
+  const origins = await page.evaluate(() => ({
+    foes: [...document.querySelectorAll('[data-foe]')].map((f) => `${f.querySelector('.foe__name').textContent.trim()}: ${f.querySelector('.foe__tag').textContent.trim()}`),
+    old: /battle angel/i.test(document.querySelector('main').textContent) || Boolean(document.querySelector('main img[src*="battle-angel"]')),
+  }));
+  check('What Waits Below: Anathema is In-engine, St. Michael is Cinematic, and the Battle Angel is gone',
+    origins.foes.join(' | ') === 'Anathema: In-engine | St. Michael: Cinematic' && !origins.old, JSON.stringify(origins));
 
   // Nav shows after the hero; in-page link moves focus to the section
   await page.evaluate(() => window.scrollTo(0, innerHeight * 1.2));
@@ -77,6 +91,49 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   await page.waitForTimeout(2600);
   const landed = await page.evaluate(() => ({ focus: document.activeElement.id, top: Math.round(document.querySelector('#trailer').getBoundingClientRect().top) }));
   check('nav link scrolls to its section and moves focus there', landed.focus === 'trailer' && Math.abs(landed.top) < 4, JSON.stringify(landed));
+  await page.close();
+}
+
+// ---------- The fall (scroll-driven film) ----------
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(BASE + '/', { waitUntil: 'load' });
+  await page.waitForTimeout(1500);
+  const box = await page.evaluate(() => {
+    const r = document.querySelector('#descent').getBoundingClientRect();
+    return { top: r.top + scrollY, travel: r.height - innerHeight, live: document.querySelector('#descent').classList.contains('fall--live') };
+  });
+  check('the fall is pinned for a long scroll', box.live && box.travel > 3000, JSON.stringify(box));
+  const to = async (f) => {
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(box.top + box.travel * f));
+    await page.waitForTimeout(1800);
+  };
+  await to(0.3);
+  const ready = await page.waitForSelector('[data-fall-canvas].is-ready', { timeout: 20000 }).then(() => true, () => false);
+  check('its frames load and the canvas takes over from the still', ready);
+  const mid = await page.evaluate(() => {
+    const c = document.querySelector('[data-fall-canvas]');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let lit = 0;
+    for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 24) lit++;
+    const y = (el) => new DOMMatrix(getComputedStyle(el).transform).m42;
+    const lines = [...document.querySelectorAll('.fall__line .mask__in')].map((el) => Math.abs(y(el)) < 1);
+    return { lit, lines, arrival: getComputedStyle(document.querySelector('.fall__arrival')).opacity };
+  });
+  check('mid-fall: a frame is drawn, exactly one line is up, the Abyss has not arrived',
+    mid.lit > 50 && mid.lines.filter(Boolean).length === 1 && Number(mid.arrival) < 0.05, JSON.stringify(mid));
+  await to(1);
+  const end = await page.evaluate(() => {
+    const op = (sel) => Number(getComputedStyle(document.querySelector(sel)).opacity);
+    const y = (el) => new DOMMatrix(getComputedStyle(el).transform).m42;
+    return {
+      arrival: op('.fall__arrival'), cine: op('.fall__tag--cine'), engine: op('.fall__tag--engine'),
+      place: Math.abs(y(document.querySelector('.fall__place .mask__in'))) < 1,
+      lines: [...document.querySelectorAll('.fall__line .mask__in')].filter((el) => Math.abs(y(el)) < 1).length,
+    };
+  });
+  check('end of the fall: the in-engine Abyss, its name, and the tag now says In-engine',
+    end.arrival > 0.98 && end.cine < 0.05 && end.engine > 0.95 && end.place && end.lines === 0, JSON.stringify(end));
   await page.close();
 }
 
@@ -97,14 +154,20 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     embers: getComputedStyle(document.querySelector('[data-embers]')).display,
     grain: document.querySelector('.grain'),
     veil: getComputedStyle(document.querySelector('.veil')).display,
-    descentHeight: document.querySelector('#descent').offsetHeight,
-    line: getComputedStyle(document.querySelector('.descent__line .mask__in')).transform,
+    fallLive: document.querySelector('#descent').classList.contains('fall--live'),
+    fallCanvas: getComputedStyle(document.querySelector('[data-fall-canvas]')).display,
+    fallStills: [...document.querySelectorAll('.fall__beat picture img')].length,
+    line: getComputedStyle(document.querySelector('.fall__line .mask__in')).transform,
+    depthCanvases: document.querySelectorAll('[data-depth] canvas').length,
   }));
   check('reduced motion: no smooth scroll', !s.lenis && !s.motion, JSON.stringify({ lenis: s.lenis, motion: s.motion }));
-  check('reduced motion: hero video not autoplayed, control offers Play', !s.videoSrc && s.toggle === 'Play the opening film', `${s.videoSrc} / ${s.toggle}`);
+  check('reduced motion: hero video not autoplayed, control offers Play', !s.videoSrc && s.toggle === 'Play background video', `${s.videoSrc} / ${s.toggle}`);
   check('reduced motion: wordmark, button visible at once; no dark intro', s.letters === '1' && s.cta === '1' && s.dark === '0', `${s.letters} ${s.cta} ${s.dark}`);
   check('reduced motion: embers off, and no grain layer on the page', s.embers === 'none' && s.grain === null, `${s.embers} ${s.grain}`);
-  check('reduced motion: no veils, Descent not pinned, lines in place', s.veil === 'none' && s.descentHeight <= 900 && s.line === 'none', `${s.veil} ${s.descentHeight} ${s.line}`);
+  check('reduced motion: no veils; the fall is a storyboard of stills with its lines in place',
+    s.veil === 'none' && !s.fallLive && s.fallCanvas === 'none' && s.fallStills === 3 && s.line === 'none',
+    `${s.veil} ${s.fallLive} ${s.fallCanvas} ${s.fallStills} ${s.line}`);
+  check('reduced motion: stills stay still (no depth canvases)', s.depthCanvases === 0, String(s.depthCanvases));
   await ctx.close();
 }
 

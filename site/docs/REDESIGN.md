@@ -6,14 +6,14 @@ owner's approval.
 
 ## The idea
 
-**The page is the descent.** A visitor falls with Corvus, in the order the story happens:
+**The page is the descent.** It opens on where you are going, then a visitor falls there with Corvus:
 
 | Act | What you see | Source | Colour |
 |---|---|---|---|
-| I. Above | Golgotha under the storm, the light | Cinematic (trailer opening) | storm grey, gold light |
-| II. The fall | The earth opens; you go over the edge after Him. The scroll is the fall | Cinematic | black, lightning, then fire |
-| III. Hades | The Abyss, Corvus, what waits below, the four things you do | In-engine captures | ember red, cold blue |
-| IV. Light | Trailer, sign-up | In-engine and type | angelic gold |
+| I. The Abyss | The burning tree over the chasm, the name of the game | In-engine loop | ember red on black |
+| II. The fall | He waits in the rift, then steps off; you go over the edge after Him. The scroll is the fall | Cinematic (trailer opening) | gold light, black, then fire |
+| III. Hades | The Abyss, Corvus, what waits below, the four things you do | In-engine captures; St. Michael is a cinematic still | ember red, cold blue |
+| IV. Light | Trailer, sign-up | Cinematic (the storm from the trailer's opening) and type | angelic gold |
 
 ## Decisions
 
@@ -29,6 +29,7 @@ owner's approval.
   for the other. Nothing generated is presented as gameplay.
 - **Sharpness.** No grain or noise layer over the page. Never draw a picture larger than its pixels: no zooms or
   overscan beyond what the chosen source can cover at device pixel ratio 2. No AI upscaling of in-engine captures.
+  One cinematic still is restored, not captured: see "St. Michael" under As built.
 - **Motion.** Slow and heavy, one idea per section. Everything works with JavaScript off, with
   `prefers-reduced-motion` (stills, no canvases), on touch, and with Save-Data (no video, no sequences).
   Audio only after a click.
@@ -37,6 +38,38 @@ owner's approval.
   nothing heavy loads before the hero has painted.
 - **Controls.** Buttons and other controls are designed objects (forged metal, lit edge, a real pressed state),
   never flat default pills.
+
+## As built (Dec 9, 2026)
+
+Both helper branches are merged into `claude/site-aaa`; the branch awaits the owner's look at the Vercel preview.
+
+| Section | What it is | Files |
+|---|---|---|
+| Hero | The Abyss with the burning leaves (in-engine loop, the owner's choice for the top of the page); lit wordmark; two forged buttons | `src/js/hero.js`, `media/hero-*` |
+| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the legionary follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. The tag changes from Cinematic to In-engine with the picture | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
+| Corvus | "You are Corvus": the in-engine portrait with a depth map | `src/css/sections/corvus.css` |
+| What waits below, The World | Anathema and St. Michael full-bleed, then the gallery (Lost Soul, St. Michael, Corvus); each still moves a little through its depth and says In-engine or Cinematic | `src/js/depth.js`, `public/img/depth/` |
+| The Harrowing | The four deeds, one at a time over the torch-lit passage (in-engine, half speed), ending on the verse as the light rises | `src/js/harrowing.js`, `src/css/sections/harrowing.css`, `media/harrowing-*` |
+| Trailer, Join | The trailer slot (the storm over Golgotha from the trailer's opening, until the film exists) and the sign-up in gold | `src/js/trailer.js`, `src/js/signup.js` |
+
+**St. Michael** replaced the earlier Battle Angel on the home page (owner's direction, Dec 9). There is no in-engine
+capture of him yet, so both pictures come from the cinematics and are labelled Cinematic:
+
+- `st-michael` (gallery): the frame at 3.6 s of `michael_close_ue_t1.mp4` (trailer clips folder) at its native
+  2560 x 1440, untouched.
+- `st-michael-shrine` (What Waits Below): the frame at 3.0 s of `michael_shrine_ue_t2.mp4`, which is only
+  1920 x 1080. It was restored to
+  3840 x 2160 with an image model (Seedream 5.5 on Higgsfield), given the frame and the close-up as the reference
+  for his face and armor and told to change nothing. Checked against the source at full size: same composition,
+  lion breastplate, gold-tipped wings, sword and pose; the face is sharper and the halo reads as his ring instead of
+  a glow. A plain 4K upscaler was tried first and rejected: it redrew his face and the lion.
+- An in-engine capture of St. Michael should replace both when one exists. The press kit still lists the three
+  Battle Angel screenshots until then (it holds in-engine captures only).
+
+Known limits: the cinematic clips are 1080p (1440p for the chasm), so the fall is softer than the 4K stills on a
+dense screen; nothing is enlarged in the build. The fall needs AVIF (Safari 16+); older browsers get
+the storyboard. One shot of the trailer's fall has a glitch in its first second (the shield turns into a white
+sheet), so the cut enters that clip at 1.15 s.
 
 ## Who owns what
 
