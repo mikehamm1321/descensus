@@ -3,19 +3,25 @@
 export const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// Pictures, loops and frames keep their file names between builds but are cached for a year, so every
+// such URL carries the build's media version (vite.config.js): new media, new URL.
+let version = '';
+export const setVersion = (v) => { version = v || ''; };
+export const asset = (url) => (version && /^\/(img|media|seq)\//.test(url) ? `${url}?v=${version}` : url);
+
 export const ext = (url) => /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '';
 
 /** <picture> with AVIF + WebP srcsets and a JPG fallback, from the image manifest. */
 export function picture(images, slug, { alt = '', sizes = '100vw', loading = 'lazy', priority = false, cls = '' } = {}) {
   const m = images[slug];
   if (!m) return `<!-- missing image: ${slug} (run npm run media) -->`;
-  const set = (name, fmt) => images[name].widths.map((w) => `/img/${name}-${w}.${fmt} ${w}w`).join(', ');
+  const set = (name, fmt) => images[name].widths.map((w) => `${asset(`/img/${name}-${w}.${fmt}`)} ${w}w`).join(', ');
   const sources = (name) => ['avif', 'webp']
     .map((fmt) => `<source type="image/${fmt}" srcset="${set(name, fmt)}" sizes="${sizes}">`).join('');
   const h = Math.round(m.fallback * m.ratio);
   return `<picture${cls ? ` class="${cls}"` : ''}>` +
     sources(slug) +
-    `<img src="/img/${slug}-${m.fallback}.jpg" width="${m.fallback}" height="${h}" alt="${esc(alt)}" ` +
+    `<img src="${asset(`/img/${slug}-${m.fallback}.jpg`)}" width="${m.fallback}" height="${h}" alt="${esc(alt)}" ` +
     `loading="${priority ? 'eager' : loading}" decoding="${priority ? 'sync' : 'async'}"${priority ? ' fetchpriority="high"' : ''}>` +
     `</picture>`;
 }
@@ -41,6 +47,7 @@ export function head(content, { title, description, path = '/', preload = [] }) 
     `<meta name="description" content="${esc(description)}">`,
     `<link rel="canonical" href="${esc(url)}">`,
     `<meta name="theme-color" content="#0a0807">`,
+    `<meta name="asset-version" content="${esc(version)}">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
@@ -69,6 +76,7 @@ export const icons = {
   YouTube: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5" ${stroke}/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg>`,
   TikTok: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 3.5v11.3a3.3 3.3 0 1 1-3.3-3.3" ${stroke}/><path d="M13.8 3.5c.5 2.6 2.3 4.3 5 4.5" ${stroke}/></svg>`,
   Reddit: `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14.2" rx="7.6" ry="5.3" ${stroke}/><circle cx="9.2" cy="13.6" r="1" fill="currentColor"/><circle cx="14.8" cy="13.6" r="1" fill="currentColor"/><path d="M9.6 16.5c1.5.9 3.3.9 4.8 0M12 8.9l1.1-4.6 3.5.9" ${stroke}/><circle cx="18.1" cy="5.1" r="1.3" ${stroke}/></svg>`,
+  diamond: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 8-8 8-8-8z" ${stroke}/></svg>`,
   soundOff: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" ${stroke}/><path d="M16 9.5l5 5M21 9.5l-5 5" ${stroke}/></svg>`,
   soundOn: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" ${stroke}/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" ${stroke}/></svg>`,
   pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" ${stroke}/></svg>`,

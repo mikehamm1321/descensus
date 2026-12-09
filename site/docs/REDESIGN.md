@@ -45,17 +45,36 @@ Both helper branches are merged into `claude/site-aaa`; the branch awaits the ow
 
 | Section | What it is | Files |
 |---|---|---|
-| Hero | The Abyss with the burning leaves (in-engine loop, the owner's choice for the top of the page); lit wordmark; two forged buttons | `src/js/hero.js`, `media/hero-*` |
-| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the legionary follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. The tag changes from Cinematic to In-engine with the picture | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
-| Corvus | "You are Corvus": the in-engine portrait with a depth map | `src/css/sections/corvus.css` |
-| What waits below, The World | Anathema and St. Michael full-bleed, then the gallery (Lost Soul, St. Michael, Corvus); each still moves a little through its depth and says In-engine or Cinematic | `src/js/depth.js`, `public/img/depth/` |
-| The Harrowing | The four deeds, one at a time over the torch-lit passage (in-engine, half speed), ending on the verse as the light rises | `src/js/harrowing.js`, `src/css/sections/harrowing.css`, `media/harrowing-*` |
-| Trailer, Join | The trailer slot (the storm over Golgotha from the trailer's opening, until the film exists) and the sign-up in gold | `src/js/trailer.js`, `src/js/signup.js` |
+| Hero | The Abyss with the burning leaves (in-engine loop, the owner's choice for the top of the page); lit wordmark; two forged buttons; at the foot of the first screen a strip of four facts (genre, platform, engine, release) from `content.js` -> `facts` | `src/js/hero.js`, `media/hero-*` |
+| Sound | One ambience loop, off until someone presses a sound button (hero corner, top bar, phone menu); the file is not fetched before that | `src/js/sound.js`, `media/ambience.mp3` |
+| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the legionary follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. The tag changes from Cinematic to In-engine with the picture. Only a coarse pass of the frames loads with the page; the rest starts on the first scroll | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
+| Corvus | "You are Corvus": the in-engine portrait, full-bleed. On a wide screen hairlines run from his gear to its Latin names; on a phone the names are a list under his | `src/css/sections/corvus.css`, `content.js` -> `corvus.gear` |
+| What waits below | Four full-bleed entries: Lost Soul, Goat Demon, Anathema (in-engine) and St. Michael (cinematic) | `content.js` -> `below.enemies` |
+| The World | Eight in-engine combat captures in rows of mixed sizes, numbered, with a lightbox | `content.js` -> `world.shots` |
+| The Harrowing | The four deeds, one at a time, each over its own picture (Anathema fight, St. Michael, the statue cavern, then the torch-lit passage running in-engine), ending on the verse as the light rises | `src/js/harrowing.js`, `src/css/sections/harrowing.css`, `media/harrowing-*` |
+| Trailer, Join | The trailer is one full-bleed picture that fades into the page above and below it (the storm over Golgotha from the trailer's opening, until the film exists; with a YouTube ID the player opens over it), then the sign-up in gold | `src/js/trailer.js`, `src/js/signup.js` |
+
+Second pass, same day (owner approved the plan after a review of the first build):
+
+- **Combat captures.** The Drive folder "Screenshots Combat" holds 38 more in-engine captures at 5102 x 2942. Eleven
+  are on the site (`scripts/build-images.mjs` -> `SHOTS`; the slug keeps the file's own number). The goat enemy is
+  named "Goat Demon" on the page until the team gives it a name.
+- **Battle Angel is gone everywhere**, including the press kit, which now lists ten in-engine screenshots
+  (`PRESS_SHOTS`, same order as `content.js` -> `press.screenshots`).
+- **Press downloads.** `public/press/screenshots/` was ignored by git (a bare `screenshots` line in `.gitignore`),
+  so the single "Download JPG" links were 404 on the live site while the ZIP worked. The folder is tracked now.
+- **Stale media.** `/img`, `/media` and `/seq` are served as immutable for a year, and file names do not change when
+  a picture is re-encoded. Every such URL now carries `?v=<hash of all media>` (`vite.config.js` -> `mediaVersion`,
+  `asset()` in `src/templates/partials.js` and `src/js/media.js`), so a returning visitor always gets the new file.
+- **Ambience.** `media/ambience.mp3` is mixed from the trailer's own sound files (the score bed, wind, embers and
+  a low drone) into a 37 s seamless loop. The file repeats a quarter second of itself at each end and is played
+  through Web Audio between those points (`data-loop`), because an MP3 in `<audio loop>` leaves a gap.
+- **A 404 page** in the site's look (`public/404.html`).
 
 **St. Michael** replaced the earlier Battle Angel on the home page (owner's direction, Dec 9). There is no in-engine
 capture of him yet, so both pictures come from the cinematics and are labelled Cinematic:
 
-- `st-michael` (gallery): the frame at 3.6 s of `michael_close_ue_t1.mp4` (trailer clips folder) at its native
+- `st-michael` (The Harrowing, "Summon angels"): the frame at 3.6 s of `michael_close_ue_t1.mp4` (trailer clips folder) at its native
   2560 x 1440, untouched.
 - `st-michael-shrine` (What Waits Below): the frame at 3.0 s of `michael_shrine_ue_t2.mp4`, which is only
   1920 x 1080. It was restored to
@@ -63,8 +82,8 @@ capture of him yet, so both pictures come from the cinematics and are labelled C
   for his face and armor and told to change nothing. Checked against the source at full size: same composition,
   lion breastplate, gold-tipped wings, sword and pose; the face is sharper and the halo reads as his ring instead of
   a glow. A plain 4K upscaler was tried first and rejected: it redrew his face and the lion.
-- An in-engine capture of St. Michael should replace both when one exists. The press kit still lists the three
-  Battle Angel screenshots until then (it holds in-engine captures only).
+- An in-engine capture of St. Michael should replace both when one exists. He is not in the press kit, which
+  holds in-engine captures only.
 
 Known limits: the cinematic clips are 1080p (1440p for the chasm), so the fall is softer than the 4K stills on a
 dense screen; nothing is enlarged in the build. The fall needs AVIF (Safari 16+); older browsers get

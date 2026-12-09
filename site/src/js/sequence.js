@@ -11,6 +11,8 @@
  *   browser scales the rest), with pixel ratio capped at 2, or 1.5 on phones.
  * - Loads coarse to fine (every 16th file, then 8th, 4th, 2nd, all), the files next to the current position
  *   first. Keeps the compressed files (a few MB) and only a handful of decoded bitmaps, nearest first.
+ *   With options.eager = n only the first n of those levels load (plus the files around the position) until
+ *   seq.loadAll() is called: the first screen of a page should not pay for a film nobody has scrolled to yet.
  * - Draws the two loaded files around the position and dissolves between them by the fraction, so missing or
  *   skipped frames read as a dissolve, never as a blank or a jump. Joins between clips are dissolves baked into
  *   the frames by the build.
@@ -26,6 +28,7 @@ const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen
 
 export function createSequence(canvas, options = {}) {
   const { focus = [0.5, 0.5], blend = true } = options;
+  let maxLevel = Number.isFinite(options.eager) ? options.eager - 1 : LEVELS.length - 1;
   const ctx = canvas.getContext('2d', { alpha: false });
   const abort = new AbortController();
 
@@ -35,6 +38,7 @@ export function createSequence(canvas, options = {}) {
 
   let manifest = null;
   let base = '';
+  let query = ''; // the manifest's own query string (the media version), passed on to every frame
   let set = null;
   let times = []; // timeline frame of each file
   let level = []; // loading level of each file
@@ -136,7 +140,7 @@ export function createSequence(canvas, options = {}) {
     sizeCanvas();
   }
 
-  const url = (i) => base + set.path.replace('{i}', String(i).padStart(set.digits || 4, '0'));
+  const url = (i) => base + set.path.replace('{i}', String(i).padStart(set.digits || 4, '0')) + query;
 
   /** Index of the file shown at timeline position t: last file at or before t. */
   function indexAt(t) {
@@ -156,6 +160,7 @@ export function createSequence(canvas, options = {}) {
     for (let i = 0; i < times.length; i++) {
       if (blobs[i] || inflight.has(i) || failed[i] > 2) continue;
       const d = Math.abs(i - here) + (Math.sign(i - here) === -direction ? 0.5 : 0);
+      if (level[i] > maxLevel && d > 2) continue; // held back until loadAll()
       const key = d <= 2 ? d - 1000 : level[i] * 10000 + d;
       if (key < bestKey) { bestKey = key; best = i; }
     }
@@ -345,6 +350,7 @@ export function createSequence(canvas, options = {}) {
       const src = new URL(options.manifest, location.href);
       manifest = await (await fetch(src, { signal: abort.signal })).json();
       base = new URL('.', src).href;
+      query = src.search;
       times = manifest.frames;
       level = times.map((_, i) => (i === times.length - 1 ? 0 : LEVELS.findIndex((n) => i % n === 0)));
       stats.files = times.length;
@@ -361,6 +367,13 @@ export function createSequence(canvas, options = {}) {
       if (!destroyed) rejectReady(e);
     }
     return ready;
+  }
+
+  /** Lifts the eager limit: every remaining file loads, nearest first. */
+  function loadAll() {
+    if (maxLevel === LEVELS.length - 1) return;
+    maxLevel = LEVELS.length - 1;
+    pump();
   }
 
   function setProgress(p) {
@@ -390,6 +403,7 @@ export function createSequence(canvas, options = {}) {
 
   const api = {
     load,
+    loadAll,
     ready,
     setProgress,
     destroy,

@@ -18,16 +18,23 @@ Updated Dec 9, 2026. A session updates this before it ends.
   picture is re-encoded from the 4K masters with no enlarging and no noise from compression (the storm loop
   carries fine grain on purpose, so its dark sky does not band). Brief and decisions: `site/docs/REDESIGN.md`;
   how the media is built: `site/README.md`.
+- Dec 9, second pass on the same branch (Michael approved the plan): the trailer is full-bleed with no box; new
+  tagline; a facts strip under the hero; a sound button (ambience, off until pressed); Corvus full-bleed with gear
+  call-outs; four entries in What Waits Below (Lost Soul, Goat Demon, Anathema, St. Michael); a gallery of eight
+  in-engine combat captures from the Drive folder "Screenshots Combat"; a picture behind each deed of The
+  Harrowing; the fall loads in two stages and is re-cut for phones; media URLs carry a version so browsers never
+  show a stale picture; the Battle Angel is out of the press kit, and the kit's single-screenshot downloads work
+  (they were 404 on the live site); a 404 page.
 
 ## Next
 - Michael looks at the preview and says what to change, then the branch merges to `main` (that deploys the site).
-- Open for Michael: approve the new wording (Corvus line, St. Michael line, gallery captions), send the logo file at
-  full size (the site still typesets the name), a name and line for the goat enemy, and the Steam link and trailer
-  ID when they exist.
-- The press kit still shows the three old Battle Angel screenshots (it is in-engine only). Replace them when there
-  is an in-engine capture of St. Michael, or say so and they come out now.
-- The restored 4K St. Michael shrine still exists only as the site's optimized files; its PNG master should go
-  into the Drive assets folder next to the screenshots (`Descensus_Cinematic_St_Michael_Shrine.png`).
+- Open for Michael: approve the new wording (tagline is his; the Corvus line, the enemy lines for Lost Soul and
+  Goat Demon, the gear names, the gallery captions and the facts are drafts in `site/content.js`), the real name of
+  the goat enemy, listen to the ambience and say keep, change or remove, send the logo file at full size (the site
+  still typesets the name), and the Steam link and trailer ID when they exist.
+- The restored 4K St. Michael shrine still exists only as the site's optimized files. Michael said to save its PNG
+  master (`Descensus_Cinematic_St_Michael_Shrine.png`, 10.2 MB) to Drive, but the Drive connector refuses uploads
+  over 10 MB, so it is not there yet. It is not in this repo either (masters stay out).
 - Better source pictures later: an Unreal capture brief (native 4K stills and loops, no motion blur) would lift
   the stills more than any further encoding can. The fall is 1080p because the cinematic clips are.
 

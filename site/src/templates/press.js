@@ -1,6 +1,7 @@
-import { esc, picture, head, footer } from './partials.js';
+import { esc, picture, head, footer, asset, setVersion } from './partials.js';
 
-export default function press(content, images) {
+export default function press(content, images, { v = '' } = {}) {
+  setVersion(v);
   const { site, press: p, wishlist } = content;
 
   const facts = p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
@@ -20,7 +21,7 @@ export default function press(content, images) {
             <a href="/press/descensus-logo-${name}.png" download>PNG</a>
           </p>
         </li>`).join('');
-  const footage = p.footage.map((f) => `<li><a href="${esc(f.file)}" download>${esc(f.label)}</a></li>`).join('');
+  const footage = p.footage.map((f) => `<li><a href="${esc(asset(f.file))}" download>${esc(f.label)}</a></li>`).join('');
 
   const body = `
   <a class="skip" href="#main">${esc(site.skipLink)}</a>

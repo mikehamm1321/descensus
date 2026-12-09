@@ -12,8 +12,30 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
 // ---------- Keyboard + lightbox (desktop) ----------
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const requested = [];
+  page.on('request', (r) => requested.push(new URL(r.url()).pathname + new URL(r.url()).search));
   await page.goto(BASE + '/', { waitUntil: 'load' });
   await page.waitForTimeout(4200);
+
+  // The first screen: the tagline, the facts strip at its foot, and nothing heavy fetched yet.
+  const first = await page.evaluate(() => {
+    const facts = document.querySelector('.facts');
+    const r = facts.getBoundingClientRect();
+    return {
+      tagline: document.querySelector('.hero__tagline').textContent.trim(),
+      facts: [...facts.querySelectorAll('dt')].map((d) => d.textContent.trim()).join(', '),
+      bottom: Math.round(r.bottom), vh: innerHeight, shown: Number(getComputedStyle(facts).opacity) > 0.9,
+    };
+  });
+  check('first screen: the new tagline, and the four facts sit inside it',
+    /^Follow Christ into the underworld/.test(first.tagline) && first.facts === 'Genre, Platform, Engine, Release' && first.bottom <= first.vh + 1 && first.shown, JSON.stringify(first));
+  // Media carries the build's version, so a changed picture never comes back stale from a browser cache.
+  const media = requested.filter((u) => /^\/(img|media|seq)\//.test(u));
+  const version = await page.evaluate(() => document.querySelector('meta[name="asset-version"]')?.content);
+  check('every picture, video and frame is requested with the build version', Boolean(version) && media.length > 3 && media.every((u) => u.endsWith(`?v=${version}`)), JSON.stringify({ version, bad: media.filter((u) => !u.endsWith(`?v=${version}`)).slice(0, 3) }));
+  // Before any scrolling only the coarse pass of the fall is fetched, not the whole film.
+  const frames = requested.filter((u) => /^\/seq\/fall\/\d/.test(u)).length;
+  check('before scrolling, only a coarse pass of the fall is fetched', frames > 0 && frames < 90, String(frames));
 
   await page.keyboard.press('Tab');
   // It slides in over 0.3s; wait for it to arrive instead of a fixed time, so a busy machine does not fail this.
@@ -50,6 +72,19 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const after = await page.evaluate(() => ({ paused: document.querySelector('[data-hero-video]').paused, pressed: document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') }));
   check('Enter flips the control, and the video follows it', after.pressed !== ctrl.pressed && after.paused === (after.pressed === 'true'), JSON.stringify({ before: ctrl, after }));
 
+  // Sound: off until asked for, and the file is not fetched before then.
+  await page.keyboard.press('Tab');
+  const quiet = await page.evaluate(() => ({ sound: document.activeElement.hasAttribute('data-sound'), label: document.activeElement.getAttribute('aria-label'), pressed: document.activeElement.getAttribute('aria-pressed') }));
+  check('then the sound control: off, and its file not fetched', quiet.sound && quiet.label === 'Turn sound on' && quiet.pressed === 'false' && !requested.some((u) => u.includes('ambience')), JSON.stringify(quiet));
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1200);
+  const loud = await page.evaluate(() => [...document.querySelectorAll('[data-sound]')].map((b) => `${b.getAttribute('aria-pressed')}:${b.getAttribute('aria-label')}`));
+  check('Enter turns it on: the file is fetched and all three buttons say so',
+    loud.length === 3 && loud.every((x) => x === 'true:Turn sound off') && requested.some((u) => u.includes('ambience')), JSON.stringify(loud));
+  await page.keyboard.press('Enter');
+  const hush = await page.evaluate(() => document.activeElement.getAttribute('aria-pressed'));
+  check('and Enter again turns it off', hush === 'false', hush);
+
   // Tab forward to the first gallery image and open it
   let opened = false;
   for (let i = 0; i < 20 && !opened; i++) {
@@ -65,10 +100,10 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     return { open: document.querySelector('[data-lightbox]').open, name: c.querySelector('.shot__name')?.textContent, tag: c.querySelector('.tag')?.textContent };
   });
   const lb = await caption();
-  check('Enter opens the lightbox on that image', lb.open && lb.name === 'Lost Soul' && lb.tag === 'In-engine', JSON.stringify(lb));
+  check('Enter opens the lightbox on that image', lb.open && lb.name === 'The burning quarter' && lb.tag === 'In-engine', JSON.stringify(lb));
   await page.keyboard.press('ArrowRight');
   const lb2 = await caption();
-  check('Arrow Right steps to St. Michael, labelled Cinematic', lb2.name === 'St. Michael' && lb2.tag === 'Cinematic', JSON.stringify(lb2));
+  check('Arrow Right steps to the next picture', lb2.name === 'Goat demons in the street' && lb2.tag === 'In-engine', JSON.stringify(lb2));
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   const back = await page.evaluate(() => ({ open: document.querySelector('[data-lightbox]').open, focus: document.activeElement.getAttribute('data-lightbox-open') }));
@@ -79,8 +114,16 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     foes: [...document.querySelectorAll('[data-foe]')].map((f) => `${f.querySelector('.foe__name').textContent.trim()}: ${f.querySelector('.foe__tag').textContent.trim()}`),
     old: /battle angel/i.test(document.querySelector('main').textContent) || Boolean(document.querySelector('main img[src*="battle-angel"]')),
   }));
-  check('What Waits Below: Anathema is In-engine, St. Michael is Cinematic, and the Battle Angel is gone',
-    origins.foes.join(' | ') === 'Anathema: In-engine | St. Michael: Cinematic' && !origins.old, JSON.stringify(origins));
+  check('What Waits Below: three in-engine enemies, St. Michael is Cinematic, and the Battle Angel is gone',
+    origins.foes.join(' | ') === 'Lost Soul: In-engine | Goat Demon: In-engine | Anathema: In-engine | St. Michael: Cinematic' && !origins.old, JSON.stringify(origins));
+  // No picture on the page is missing: every <img> that has loaded has real pixels.
+  const broken = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll('main img')];
+    imgs.forEach((i) => { i.loading = 'eager'; });
+    await Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })));
+    return imgs.filter((i) => !i.naturalWidth).map((i) => i.currentSrc || i.src);
+  });
+  check('every picture on the page loads', broken.length === 0, broken.slice(0, 4).join(', '));
 
   // Nav shows after the hero; in-page link moves focus to the section
   await page.evaluate(() => window.scrollTo(0, innerHeight * 1.2));
@@ -91,6 +134,39 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   await page.waitForTimeout(2600);
   const landed = await page.evaluate(() => ({ focus: document.activeElement.id, top: Math.round(document.querySelector('#trailer').getBoundingClientRect().top) }));
   check('nav link scrolls to its section and moves focus there', landed.focus === 'trailer' && Math.abs(landed.top) < 4, JSON.stringify(landed));
+  // The trailer is one full-bleed picture, not a box: edge to edge, no border, its loop playing.
+  await page.waitForTimeout(1500);
+  const tr = await page.evaluate(() => {
+    const m = document.querySelector('.trailer__media').getBoundingClientRect();
+    const v = document.querySelector('.trailer__video');
+    return { left: Math.round(m.left), width: Math.round(m.width), vw: document.documentElement.clientWidth, src: v.currentSrc.split('/').pop().split('?')[0], soon: document.querySelector('.trailer__soon, .trailer__play')?.textContent.trim(), tag: document.querySelector('.trailer__tag').textContent.trim() };
+  });
+  check('the trailer fills the width behind its title, labelled Cinematic', tr.left === 0 && tr.width === tr.vw && /^trailer-/.test(tr.src) && Boolean(tr.soon) && tr.tag === 'Cinematic', JSON.stringify(tr));
+
+  // The Harrowing: each of the four deeds has its own picture behind it, and the label follows.
+  const hb = await page.evaluate(() => { const r = document.querySelector('#harrowing').getBoundingClientRect(); return { top: r.top + scrollY, travel: r.height - innerHeight }; });
+  const deedAt = async (f) => {
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(hb.top + hb.travel * f));
+    await page.waitForTimeout(1500);
+    return page.evaluate(() => {
+      const op = (el) => Number(getComputedStyle(el).opacity) * (getComputedStyle(el).visibility === 'hidden' ? 0 : 1);
+      const layers = [...document.querySelectorAll('.harrowing__layer')].map(op);
+      const tags = [...document.querySelectorAll('.harrowing__tag')];
+      return { top: layers.lastIndexOf(Math.max(...layers.filter((o) => o > 0.9))), tag: tags.filter((t) => op(t) > 0.9).map((t) => t.textContent.trim()).join('+') };
+    });
+  };
+  const deeds = [await deedAt(0.06), await deedAt(0.36), await deedAt(0.58), await deedAt(0.86)];
+  check('the Harrowing shows a picture per deed: in-engine, cinematic, in-engine, in-engine',
+    deeds.map((d) => `${d.top}:${d.tag}`).join(' ') === '0:In-engine 1:Cinematic 2:In-engine 3:In-engine', JSON.stringify(deeds));
+
+  // Corvus: the gear call-outs point at the picture on a wide screen.
+  await page.evaluate(() => document.querySelector('#corvus').scrollIntoView());
+  await page.waitForTimeout(2600);
+  const gear = await page.evaluate(() => ({
+    shown: document.querySelector('#corvus').classList.contains('is-shown'),
+    labels: [...document.querySelectorAll('.gear-label')].filter((l) => { const r = l.getBoundingClientRect(); return getComputedStyle(l).display !== 'none' && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }).map((l) => l.querySelector('b').textContent),
+  }));
+  check('Corvus: four gear labels on screen', gear.shown && gear.labels.join(', ') === 'Galea, Lorica, Scutum, Cingulum', JSON.stringify(gear));
   await page.close();
 }
 
@@ -185,6 +261,12 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
 
   const overflow = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth, menuRight: document.querySelector('.nav__menu').getBoundingClientRect().right }));
   check('mobile: no horizontal overflow, menu button on screen', overflow.doc <= overflow.vw && overflow.menuRight <= overflow.vw, JSON.stringify(overflow));
+  const firstM = await page.evaluate(() => {
+    const f = document.querySelector('.facts').getBoundingClientRect();
+    const c = document.querySelector('.hero__cta').getBoundingClientRect();
+    return { factsBottom: Math.round(f.bottom), ctaBottom: Math.round(c.bottom), factsTop: Math.round(f.top), vh: innerHeight };
+  });
+  check('mobile: buttons and facts both fit on the first screen without touching', firstM.factsBottom <= firstM.vh + 1 && firstM.ctaBottom < firstM.factsTop, JSON.stringify(firstM));
 
   await page.evaluate(() => window.scrollTo(0, innerHeight * 1.3));
   await page.waitForTimeout(900);

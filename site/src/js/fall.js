@@ -18,7 +18,8 @@ export function initFall({ reduced }) {
   if (!canvas || !canvas.getContext) return;
 
   section.classList.add('fall--live');
-  const seq = createSequence(canvas, { manifest: section.dataset.manifest, focus: [0.5, 0.5] });
+  // Two coarse levels (an eighth of the frames) are enough to scrub; the rest waits for the first scroll.
+  const seq = createSequence(canvas, { manifest: section.dataset.manifest, focus: [0.5, 0.5], eager: 2 });
   const film = { p: 0 };
 
   const tl = gsap.timeline({
@@ -55,6 +56,14 @@ export function initFall({ reduced }) {
 
   // Start fetching once the page itself has loaded: the fall is the first thing below the hero.
   afterLoad(() => seq.load().catch(() => {}));   // a failure is handled below, through ready
+  // The full set follows as soon as the visitor starts down (or lands part-way down the page).
+  const all = () => {
+    if (scrollY < innerHeight * 0.08) return;
+    removeEventListener('scroll', all);
+    seq.loadAll();
+  };
+  addEventListener('scroll', all, { passive: true });
+  all();
   seq.ready.then(
     () => canvas.classList.add('is-ready'),
     () => {

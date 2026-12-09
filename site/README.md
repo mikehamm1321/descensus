@@ -37,7 +37,7 @@ Only the optimized results in `public/` are committed. Each picture on the page 
 
 | Script | Makes | Needs |
 |---|---|---|
-| `node scripts/build-images.mjs [images posters press brand]` | AVIF/WebP/JPG srcsets up to 3840 px for every screenshot and the two St. Michael stills, poster frames, 4K press JPGs + ZIP (in-engine screenshots only), logo, share image, favicon, fonts. Writes `src/generated/images.json`. Run one stage at a time; `ONLY=slug,slug` limits the `images` stage to some pictures. | `SRC=<folder with the PNG masters>` |
+| `node scripts/build-images.mjs [images posters press brand]` | AVIF/WebP/JPG srcsets up to 3840 px for every screenshot and the two St. Michael stills, poster frames, 4K press JPGs + ZIP (in-engine screenshots only), logo, share image, favicon, fonts. Writes `src/generated/images.json`. Run one stage at a time; `ONLY=slug,slug` limits the `images` stage to some pictures. The `press` stage rebuilds `public/press/screenshots/` and the ZIP from `PRESS_SHOTS` and needs every one of those masters. | `SRC=<folder with the PNG masters>` |
 | `sh scripts/build-video.sh [hero harrowing trailer press]` | `hero` = the Abyss loop at the top (Pan_2; 1440/1080/720), `harrowing` = the torch-lit passage behind The Harrowing (Pan_1 at half speed), `trailer` = the placeholder loop (the storm from the trailer's opening), `press` = the download. AV1, VP9 and H.264 each. Also writes the poster frames `build-images.mjs posters` picks up. | `SRC=<Pan_1..4.mp4>`, `CINE=<cinematic clips>` |
 | `node scripts/build-sequence.mjs --clips <folder>` (or `SEQ_CLIPS=<folder> npm run seq`) | The fall: the frames the page plays by scroll position (`public/seq/fall/`: a 1920 and a 1280 set, a portrait set for phones, stills, `manifest.json`). The cut is `scripts/build-sequence.config.json`: clips, in and out points, which frames to keep. | the cinematic clips, ffmpeg |
 | `python3 -I scripts/build-depth.py --masters <dir> --model <model.onnx>` | Depth maps (`public/img/depth/<slug>.webp`) that let a still move a little through its own depth. A still without a map simply stays still. | the PNG masters named `<slug>.png`, Depth Anything V2 small (ONNX) |
@@ -56,6 +56,12 @@ How the page uses them:
 - **Stills** (Corvus, enemies, gallery, the Abyss): `src/js/depth.js`, only where WebGL runs on a real GPU. Open
   any page with `?soft=1` to force it in a headless or remote browser.
 - **The Harrowing**: `media/harrowing-*` through `src/js/loops.js`, which plays a loop only while it is on screen.
+- **Sound**: `media/ambience.mp3` through `src/js/sound.js`, only after someone presses a sound button. It is a
+  loop with a quarter second of itself repeated at each end; `content.js` -> `hero.ambienceLoop` says where the
+  loop starts and how long it is. Empty `hero.ambience` to remove the buttons.
+- **Cache**: `/img`, `/media` and `/seq` are cached for a year, so every URL to them carries `?v=` and a hash of
+  all the media (worked out at build time in `vite.config.js`). Nothing to do by hand: re-encode a file, build,
+  and visitors get it.
 - **St. Michael** (`st-michael`, `st-michael-shrine`): stills from the cinematics, so `content.js` marks them
   `cinematic: true` and the page labels them Cinematic. They are not in the press kit.
 
@@ -63,7 +69,7 @@ How the page uses them:
 
 ```bash
 node scripts/shoot.mjs screenshots/out 1440 900   # section-by-section screenshots (dev server running)
-node scripts/check.mjs                            # keyboard, reduced motion, the fall, menu, signup (preview server running)
+node scripts/check.mjs                            # first screen, media versions, keyboard, sound, sections, reduced motion, the fall, menu, signup (preview server running)
 ```
 
 Both use the Playwright Chromium already on this machine.

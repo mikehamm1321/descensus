@@ -107,13 +107,25 @@ ul, ol { padding: 0; list-style: none; }
 
 .section-title {
   font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(1.75rem, 3.4vw, var(--t-xl));
-  line-height: 1.15;
-  letter-spacing: 0.2em;
+  font-weight: 700;
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  text-wrap: balance;
   /* tracking adds trailing space after the last letter; pull it back so centering is true */
-  margin-right: -0.2em;
+  margin-right: -0.16em;
+}
+/* Every section opens the same way: a gold hairline with a mark at its centre, then the title. */
+.section-head::before {
+  content: '';
+  display: block;
+  width: clamp(6rem, 13vw, 10rem);
+  height: 9px;
+  margin: 0 auto clamp(1.25rem, 2.2vw, 1.9rem);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M4.5 .5l4 4-4 4-4-4z' fill='%23d9b46a'/%3E%3C/svg%3E") center / 9px 9px no-repeat,
+    linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo) 42%, rgba(217, 180, 106, 0) 42%, rgba(217, 180, 106, 0) 58%, var(--halo) 58%, rgba(217, 180, 106, 0)) center / 100% 1px no-repeat;
 }
 
 /* Masked line: the inner span rises from behind the edge */

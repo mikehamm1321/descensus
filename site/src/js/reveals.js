@@ -38,10 +38,15 @@ export function initReveals() {
     ScrollTrigger.create({ trigger: shot, start: 'top 80%', once: true, onEnter: () => openVeil(veil) });
   });
 
-  // Any other framed picture: opens as it arrives.
-  gsap.utils.toArray('[data-unveil]').forEach((frame) => {
-    const veil = frame.querySelector('.veil');
-    ScrollTrigger.create({ trigger: frame, start: 'top 78%', once: true, onEnter: () => openVeil(veil) });
+  // Corvus: the dark parts, then the hairlines run out to his gear (the CSS draws them on .is-shown).
+  gsap.utils.toArray('[data-corvus]').forEach((section) => {
+    ScrollTrigger.create({
+      trigger: section, start: 'top 62%', once: true,
+      onEnter: () => {
+        openVeil(section.querySelector('.veil'));
+        gsap.delayedCall(1.1, () => section.classList.add('is-shown'));
+      },
+    });
   });
 
   // Enemies: the image opens, then the name, then the line.

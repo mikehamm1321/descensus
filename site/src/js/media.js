@@ -5,6 +5,10 @@ const CODECS = [
   ['h264.mp4', 'video/mp4; codecs="avc1.640028"'],
 ];
 
+// The build's media version (see vite.config.js): file names stay the same between builds, the URL does not.
+const VERSION = document.querySelector('meta[name="asset-version"]')?.content || '';
+export const asset = (url) => (VERSION ? `${url}?v=${VERSION}` : url);
+
 export const isMobile = () =>
   matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 
@@ -14,7 +18,7 @@ export const saveData = () => Boolean(navigator.connection && navigator.connecti
 export function loadVideo(video, height) {
   if (video.dataset.loaded) return;
   const [file] = CODECS.find(([, type]) => video.canPlayType(type)) || CODECS[2];
-  video.src = `${video.dataset.base}-${height}.${file}`;
+  video.src = asset(`${video.dataset.base}-${height}.${file}`);
   video.dataset.loaded = '1';
   video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
   video.load();

@@ -38,20 +38,33 @@ export default {
     inscription: 'DESCENSVS',
     // Set small beneath the carved wordmark.
     subtitle: 'The Harrowing of Hades',
-    tagline: 'Follow Christ into the dark. Break the gates of Hades.',
+    tagline: 'Follow Christ into the underworld, breaking through the gates of Hades',
     // The second hero button: scrolls down into the fall.
     begin: 'Begin the descent',
     // Small labels that say where a picture comes from.
     tagCinematic: 'Cinematic',
     tagEngine: 'In-engine',
-    // Optional looping ambience for the sound toggle, e.g. '/media/ambience.mp3'.
-    // The toggle stays hidden while this is empty (the gameplay clips have no audio).
-    ambience: '',
+    // Looping ambience for the sound buttons (hero corner, top bar, menu). It never starts by itself.
+    // Empty this line to hide the sound buttons.
+    ambience: '/media/ambience.mp3',
+    // Where the loop starts in that file and how long it is, in seconds (the file repeats a quarter second
+    // of itself at each end so the loop has no gap). Change it only together with the file.
+    ambienceLoop: '0.25,37',
+    // The word beside the sound button in the phone menu.
+    soundLabel: 'Sound',
     soundOn: 'Turn sound on',
     soundOff: 'Turn sound off',
     videoPause: 'Pause background video',
     videoPlay: 'Play background video',
   },
+
+  // The strip at the foot of the first screen: what the game is, at a glance. Keep each value short.
+  facts: [
+    ['Genre', 'Christian dark fantasy soulslike'],
+    ['Platform', 'PC (Steam)'],
+    ['Engine', 'Unreal Engine 5'],
+    ['Release', 'To be announced'],
+  ],
 
   nav: {
     descent: 'The Descent',
@@ -86,16 +99,39 @@ export default {
     kicker: 'You are',
     name: 'Corvus',
     lines: ['A legionary of Rome. He was at the cross when the earth opened, and he went in after Him.'],
-    alt: 'Corvus, a Roman legionary in segmented armor and a crested helmet, lit by cold light in a cave.',
+    alt: 'Corvus, a Roman legionary in plate armor and a crested helmet, lit by cold light in a cave, his shield at his side.',
+    // What he carries. Each label points at a spot on the picture: at is 'left% top%' of the picture itself,
+    // label is where the words sit. wide: true marks gear that a phone's narrow crop cuts off.
+    gearTitle: 'What he carries',
+    gear: [
+      { name: 'Galea', note: 'Crested helm', at: '50.4% 33.5%', label: '66.5% 24%' },
+      { name: 'Lorica', note: 'Plate cuirass', at: '52% 62%', label: '66.5% 43%' },
+      { name: 'Scutum', note: 'Shield', at: '66% 73%', label: '73% 60.5%', wide: true },
+      { name: 'Cingulum', note: 'Lion-buckled belt', at: '48.6% 84%', label: '21.5% 78%', side: 'left' },
+    ],
   },
 
   harrowing: {
     title: 'The Harrowing',
     // The four things you do in the game. Each gets a name and one line.
+    // image is the picture behind each one (cinematic: true for a still from the cinematics, focus as in
+    // world.shots). The last has none: it plays over the torch-lit passage, the game running.
     pillars: [
-      { name: 'Battle demons', line: 'Meet the fallen blade to blade. Learn every one of them, then break them.' },
-      { name: 'Summon angels', line: 'Call down the hosts of Heaven. They answer those who keep the faith.' },
-      { name: 'Liberate souls', line: 'The captives of Hades wait in chains. Strike them off and lead them out.' },
+      {
+        name: 'Battle demons', line: 'Meet the fallen blade to blade. Learn every one of them, then break them.',
+        image: 'anathema-06', focus: '55% 50%',
+        alt: 'Corvus swings his sword at Anathema behind a raised shield while the demon sweeps an arc of fire across the hall.',
+      },
+      {
+        name: 'Summon angels', line: 'Call down the hosts of Heaven. They answer those who keep the faith.',
+        image: 'st-michael', cinematic: true, focus: '50% 30%',
+        alt: 'St. Michael the archangel in close-up: a gold breastplate with a lion on the chest, a red cape, white wings and a ring of light behind his head, his sword held upright.',
+      },
+      {
+        name: 'Liberate souls', line: 'The captives of Hades wait in chains. Strike them off and lead them out.',
+        image: 'lost-soul-05', focus: '50% 50%',
+        alt: 'A Lost Soul with a spiked mace faces Corvus beneath a towering statue, among burning carts in red light.',
+      },
       { name: 'Conquer Hell and death', line: 'Walk with Christ to the throne of Death and tear its kingdom down.' },
     ],
     verse: 'O death, where is thy sting? O grave, where is thy victory?',
@@ -110,9 +146,14 @@ export default {
     // cinematic: true marks a picture that comes from the cinematics, not an in-engine capture.
     // It gets the "Cinematic" label; every other picture gets "In-engine".
     shots: [
-      { image: 'lost-soul', caption: 'Lost Soul', alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight, facing Corvus.' },
-      { image: 'st-michael', caption: 'St. Michael', cinematic: true, alt: 'St. Michael the archangel in close-up: long hair and a short beard, a gold breastplate with a lion on the chest, a red cape, white wings and a ring of light behind his head, his sword held upright.' },
-      { image: 'corvus-02', caption: 'Corvus', focus: '21% 50%', alt: 'Seen from behind, Corvus walks toward firelight at the mouth of a cave, sword and shield in hand, a shaft of pale light beside him.' },
+      { image: 'goat-02', caption: 'The burning quarter', alt: 'Corvus and a horned demon in a dark street below a stone hall, a shaft of pale light falling across it and a cliff on fire behind.' },
+      { image: 'goat-04', caption: 'Goat demons in the street', focus: '60% 50%', alt: 'Three horned goat demons close in along a paved street while Corvus braces behind his shield beside a brick wall.' },
+      { image: 'goat-03', caption: 'The street of fire', focus: '62% 50%', alt: 'A narrow street lit orange by fire, a shaft of white light falling on Corvus as goat demons come at him from both sides.' },
+      { image: 'lost-soul-06', caption: 'Before the statue', focus: '38% 50%', alt: 'A towering statue with a spear, lit red by burning carts in a cavern, with two small figures fighting at its feet.' },
+      { image: 'anathema-07', caption: 'The rotunda', alt: 'Anathema, small and burning, stands in a round hall of giant statues lit by fire.' },
+      { image: 'anathema-16', caption: 'Anathema’s fire', alt: 'A beam of fire tears across a ruined temple floor between broken columns and a fallen statue.' },
+      { image: 'anathema-17', caption: 'Anathema’s hall', alt: 'Corvus, shield up, faces Anathema across a floor of rubble and fallen columns under shafts of smoky light.' },
+      { image: 'goat-01', caption: 'A cold courtyard', focus: '40% 50%', alt: 'Corvus crouches behind his shield in a courtyard of blue stone, a fire burning at the far wall where a goat demon waits.' },
     ],
     viewLarger: 'View larger',
     closeLightbox: 'Close',
@@ -122,7 +163,22 @@ export default {
 
   below: {
     title: 'What Waits Below',
+    // focus (optional) is the part of the picture to keep in view on a narrow screen: 'left% top%'.
     enemies: [
+      {
+        name: 'Lost Soul',
+        line: 'Kept too long below. It no longer remembers the light.',
+        image: 'lost-soul',
+        focus: '44% 50%',
+        alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight, facing Corvus.',
+      },
+      {
+        name: 'Goat Demon',
+        line: 'Horns, hooves and burning eyes. They hunt the streets in packs.',
+        image: 'goat-08',
+        focus: '21% 50%',
+        alt: 'A tall goat demon with long curved horns and burning eyes lunges at Corvus, who stands behind his shield in a shaft of pale light.',
+      },
       {
         name: 'Anathema',
         line: 'Cast down from Heaven. It kept the wings.',
@@ -145,7 +201,7 @@ export default {
     // Paste the YouTube video ID (the part after "v=") to replace the placeholder.
     // Example: for https://www.youtube.com/watch?v=abc123XYZ use 'abc123XYZ'.
     youtubeId: '',
-    comingSoon: 'Trailer coming soon',
+    comingSoon: 'Coming soon',
     play: 'Play the trailer',
   },
 
@@ -208,15 +264,18 @@ export default {
     ],
     screenshotsTitle: 'Screenshots',
     screenshotsNote: '3840 × 2214 JPG, captured in Unreal Engine 5.',
+    // Keep this list in step with PRESS_SHOTS in scripts/build-images.mjs (it makes the files and the ZIP).
     downloadAll: 'Download all screenshots (ZIP)',
     downloadJpg: 'Download JPG',
     screenshots: [
       { image: 'abyss', label: 'The Abyss' },
       { image: 'anathema', label: 'Anathema' },
+      { image: 'goat-08', label: 'Goat Demon' },
       { image: 'lost-soul', label: 'Lost Soul' },
-      { image: 'battle-angel-01', label: 'Battle Angel, temple' },
-      { image: 'battle-angel-02', label: 'Battle Angel, altar' },
-      { image: 'battle-angel-03', label: 'Corvus before the Battle Angel' },
+      { image: 'anathema-06', label: 'Corvus against Anathema' },
+      { image: 'goat-04', label: 'Goat demons in the street' },
+      { image: 'goat-02', label: 'The burning quarter' },
+      { image: 'anathema-17', label: 'Anathema’s hall' },
       { image: 'corvus-01', label: 'Corvus' },
       { image: 'corvus-02', label: 'Corvus at the cave mouth' },
     ],

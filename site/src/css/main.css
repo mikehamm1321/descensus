@@ -91,6 +91,7 @@
   height: 1px;
   background: var(--ember);
 }
+.nav__sound { flex: none; }
 .nav__menu {
   display: none;
   align-items: center;
@@ -108,14 +109,24 @@
   cursor: pointer;
 }
 
-@media (max-width: 980px) {
+/* The six links, the sound button and the sign-up button need about 1240 px side by side. */
+@media (min-width: 1240px) and (max-width: 1439px) {
+  .nav__inner { gap: 20px; }
+  .nav__links ul { gap: 18px; }
+}
+@media (max-width: 1239px) {
   .nav__links { display: none; }
   .nav__wish { margin-left: auto; }
+  .nav__sound { margin-left: auto; }
+  .nav__sound + .nav__wish { margin-left: 0; }
   .nav__menu { display: inline-flex; }
   .nav__inner { gap: 16px; }
 }
 .nav__menu-icon { position: relative; width: 20px; height: 9px; border-block: 1px solid currentColor; }
 @media (max-width: 520px) {
+  /* No room in the bar: the sound button is in the menu instead. */
+  .nav .nav__sound { display: none; }
+  .nav__sound + .nav__wish { margin-left: auto; }
   .nav__inner { gap: 10px; }
   .nav__mark { letter-spacing: 0.22em; }
   .nav__wish { padding: 0 0.85em; font-size: 0.75rem; letter-spacing: 0.06em; }
@@ -163,18 +174,90 @@
   cursor: pointer;
 }
 .menu__close svg { width: 20px; height: 20px; }
+.menu__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  background: none;
+  border: 1px solid rgba(232, 223, 210, 0.28);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone);
+  cursor: pointer;
+}
+.menu__sound svg { width: 18px; height: 18px; }
+.menu__sound[aria-pressed='true'] { border-color: var(--halo); color: #f0d595; }
+@media (min-width: 521px) { .menu__sound { display: none; } }
 
 /* ==========================================================================
    Hero
    ========================================================================== */
 
+/* The first screen: the picture, and under it one line of facts, so the screen answers "what is this?". */
+.first {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 100vh;
+  min-height: 100svh;
+}
 .hero {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 560px;
+  /* never so tall on a short phone that the facts fall off the first screen */
+  min-height: min(540px, 74vh);
+  min-height: min(540px, 74svh);
   overflow: hidden;
   isolation: isolate;
+}
+
+.facts {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem var(--gutter) 1.1rem;
+  background: var(--void);
+  text-align: center;
+}
+.facts::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(100% - 2 * var(--gutter), var(--max));
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), rgba(217, 180, 106, 0.5) 18%, rgba(217, 180, 106, 0.5) 82%, rgba(217, 180, 106, 0));
+}
+.facts__item { padding: 0 clamp(1.25rem, 3.4vw, 3.25rem); }
+.facts__item + .facts__item { border-left: 1px solid rgba(217, 180, 106, 0.22); }
+.facts dt {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.28em;
+  margin-right: -0.28em;
+  text-transform: uppercase;
+  color: var(--halo);
+}
+.facts dd {
+  margin: 0.3rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--bone);
+}
+@media (max-width: 760px) {
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 0; padding: 0.9rem var(--gutter) 1rem; }
+  .facts__item { padding: 0 0.6rem; }
+  .facts__item:nth-child(odd) { border-left: 0; }
+  .facts dt { font-size: 0.625rem; }
+  .facts dd { font-size: 0.9375rem; }
 }
 .hero__media, .hero__shade, .hero__dark { position: absolute; inset: 0; }
 .hero__media img,
@@ -272,11 +355,12 @@
 }
 
 .hero__tagline {
-  margin-top: clamp(1.25rem, 2.6vw, 2rem);
+  max-width: 25em;
+  margin: clamp(1.25rem, 2.6vw, 2rem) auto 0;
   text-wrap: balance;
   font-style: italic;
-  font-size: clamp(1.125rem, 1.7vw, var(--t-m));
-  line-height: 1.4;
+  font-size: clamp(1.1875rem, 2vw, 1.75rem);
+  line-height: 1.36;
   letter-spacing: 0.01em;
   color: var(--bone);
   text-shadow: 0 0 0.8em rgba(10, 8, 7, 0.9);
@@ -320,11 +404,13 @@
 .ctrl:hover { border-color: rgba(232, 223, 210, 0.7); background: rgba(10, 8, 7, 0.6); }
 .ctrl svg { width: 18px; height: 18px; }
 .ctrl[hidden] { display: none; }
+.ctrl--sm { width: 40px; height: 40px; }
+.ctrl[data-sound][aria-pressed='true'] { border-color: var(--halo); color: #f0d595; }
 .ctrl__play, .ctrl__on { display: none; }
-.ctrl[aria-pressed='true'] .ctrl__pause,
-.ctrl[aria-pressed='true'] .ctrl__off { display: none; }
-.ctrl[aria-pressed='true'] .ctrl__play,
-.ctrl[aria-pressed='true'] .ctrl__on { display: block; }
+[aria-pressed='true'] > .ctrl__pause,
+[aria-pressed='true'] > .ctrl__off { display: none; }
+[aria-pressed='true'] > .ctrl__play,
+[aria-pressed='true'] > .ctrl__on { display: block; }
 
 @media (max-width: 640px) {
   /* On a tall screen He fills the upper half: the words start below His feet, over a deeper shade. */
@@ -335,7 +421,7 @@
       linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.94) 22%, rgba(10, 8, 7, 0.78) 40%, rgba(10, 8, 7, 0.36) 54%, rgba(10, 8, 7, 0) 64%);
   }
   .wordmark__sub { margin-top: 0.7rem; font-size: 0.75rem; }
-  .hero__tagline { margin-top: 0.9rem; font-size: 1.0625rem; }
+  .hero__tagline { margin-top: 0.9rem; font-size: 1.125rem; }
   .hero__cta { margin-top: 1.35rem; gap: 12px; }
   .hero__cta .btn { --h: 48px; }
 }
@@ -400,30 +486,45 @@
 }
 .shot__frame:hover .shot__img img { filter: brightness(1.08) saturate(1.05); }
 .shot__caption {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  font-style: italic;
-  font-size: var(--t-xs);
-  letter-spacing: 0.02em;
-  color: var(--ash);
+  gap: 0.9rem;
 }
-.shot__tag { flex: none; font-style: normal; }
+.shot__num {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--halo);
+}
+.shot__name {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(0.875rem, 1.15vw, 1.0625rem);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.shot__tag { flex: none; margin-left: auto; }
 
+.shot__img img { object-position: var(--focus, 50% 50%); }
+.shot { --gap: clamp(3.5rem, 7vw, 6.5rem); --drop: min(11vw, 170px); }
 .shot--wide { grid-column: 1 / -1; margin-inline: calc(var(--gutter) * -1); }
 .shot--wide .shot__frame { aspect-ratio: 2.39 / 1; }
 .shot--wide .shot__caption { padding-inline: var(--gutter); }
+.shot + .shot--wide { margin-top: var(--gap); }
 
-.shot--angel { grid-column: 1 / span 8; margin-top: clamp(3.5rem, 7vw, 6.5rem); }
-.shot--angel .shot__frame { aspect-ratio: 16 / 10; }
-.shot--angel .shot__img img { object-position: var(--focus, 50% 42%); }
-
-/* top edge sits about 40% down the angel, so the two frames overlap in height */
-.shot--legionary { grid-column: 9 / span 4; margin-top: calc(clamp(3.5rem, 7vw, 6.5rem) + min(13vw, 200px)); }
-.shot--legionary .shot__frame { aspect-ratio: 4 / 5; }
-.shot--legionary .shot__img img { object-position: var(--focus, 49% 30%); }
+/* A wide frame beside a tall one; the second of each pair hangs lower, so the row is never level. */
+.shot--a { grid-column: 1 / span 8; margin-top: var(--gap); }
+.shot--b { grid-column: 9 / span 4; margin-top: calc(var(--gap) + var(--drop)); }
+.shot--c { grid-column: 1 / span 5; margin-top: calc(var(--gap) + var(--drop)); }
+.shot--d { grid-column: 6 / span 7; margin-top: var(--gap); }
+.shot--e { grid-column: 1 / span 6; margin-top: var(--gap); }
+.shot--f { grid-column: 7 / span 6; margin-top: calc(var(--gap) + var(--drop) * 0.5); }
+.shot--a .shot__frame, .shot--d .shot__frame, .shot--e .shot__frame, .shot--f .shot__frame { aspect-ratio: 16 / 10; }
+.shot--b .shot__frame, .shot--c .shot__frame { aspect-ratio: 4 / 5; }
 
 @media (min-width: 1500px) {
   .shot--wide { margin-inline: calc((100vw - var(--max)) / -2 - var(--gutter)); }
@@ -432,10 +533,12 @@
 
 @media (max-width: 899px) {
   .world__grid { display: block; }
+  .shot { --gap: 3.25rem; }
+  .shot + .shot { margin-top: var(--gap); }
   .shot--wide .shot__frame { aspect-ratio: 16 / 9; }
-  .shot--angel { margin-top: 3.5rem; }
-  .shot--angel .shot__frame { aspect-ratio: 4 / 3; }
-  .shot--legionary { width: 78%; margin: 3.5rem 0 0 auto; }
+  .shot--a .shot__frame, .shot--d .shot__frame, .shot--e .shot__frame, .shot--f .shot__frame { aspect-ratio: 3 / 2; }
+  .shot--b { width: 80%; margin-left: auto; }
+  .shot--c { width: 80%; }
 }
 
 /* ==========================================================================
@@ -455,7 +558,7 @@
 }
 .foe__media { position: absolute; inset: 0; }
 .foe__img { position: absolute; inset: -5% 0; display: block; }
-.foe__img img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+.foe__img img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 45% 50%); }
 /* The Anathema capture is lit far hotter than every other still; pull it back into the dark. */
 .foe[data-image='anathema'] .foe__img img { filter: brightness(0.9) saturate(0.96) contrast(1.06); }
 .foe[data-image='anathema'] .foe__media::after {
@@ -487,6 +590,15 @@
 .foe__tag { position: absolute; z-index: 3; bottom: clamp(1.25rem, 3vh, 2rem); margin: 0; }
 .foe--left .foe__tag { right: var(--gutter); }
 .foe--right .foe__tag { left: var(--gutter); }
+.foe__num {
+  margin-bottom: 0.9rem;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-s);
+  letter-spacing: 0.3em;
+  color: var(--halo);
+}
+.foe--right .foe__num { margin-right: -0.3em; }
 .foe__name {
   font-family: var(--display);
   font-weight: 700;
@@ -518,63 +630,99 @@
    Trailer
    ========================================================================== */
 
-.trailer { position: relative; padding: var(--section) var(--gutter) 0; }
-.trailer__frame {
+/* No frame: the storm fills the width and has no edges. It rises out of the page above, sinks into the
+   gold light of the last section below, and falls off to the dark at both sides. */
+.trailer {
   position: relative;
-  max-width: 1200px;
-  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--stone);
-  border: 1px solid var(--stone);
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 108vh;
+  min-height: 108svh;
+  padding: var(--section) var(--gutter);
 }
-.trailer__frame img,
-.trailer__video,
-.trailer__frame iframe {
+.trailer__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 68%, transparent 100%);
+}
+.trailer__media img,
+.trailer__video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 0;
+  /* the three crosses stand low in the frame; keep the hill in view when the sides or the top crop away */
+  object-position: 50% 72%;
 }
 .trailer__video { opacity: 0; transition: opacity 1.2s var(--ease-ui); }
 .trailer__video.is-playing { opacity: 1; }
 .trailer__veil {
   position: absolute;
   inset: 0;
+  z-index: -1;
   background:
-    radial-gradient(70% 70% at 50% 50%, rgba(10, 8, 7, 0.12), rgba(10, 8, 7, 0.62)),
-    rgba(10, 8, 7, 0.1);
+    radial-gradient(52% 34% at 50% 46%, rgba(10, 8, 7, 0.42), rgba(10, 8, 7, 0) 100%),
+    linear-gradient(to right, rgba(10, 8, 7, 0.6), rgba(10, 8, 7, 0) 24%, rgba(10, 8, 7, 0) 76%, rgba(10, 8, 7, 0.6));
 }
-.trailer__tag { position: absolute; left: clamp(0.9rem, 2vw, 1.5rem); bottom: clamp(0.8rem, 1.8vw, 1.25rem); margin: 0; }
+.trailer__content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.1rem, 2vw, 1.6rem);
+  margin-top: -9vh;
+  text-align: center;
+}
+.trailer__content .section-title { text-shadow: 0 0 1.2em rgba(10, 8, 7, 0.7); }
+.trailer__tag { position: absolute; left: var(--gutter); bottom: 25%; margin: 0; }
 .trailer__soon,
 .trailer__play {
-  position: absolute;
-  inset: 0;
   display: grid;
-  place-content: center;
   justify-items: center;
   gap: 18px;
   margin: 0;
-  padding: 0 var(--gutter);
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(1rem, 2.2vw, var(--t-m));
-  letter-spacing: 0.22em;
+  font-size: clamp(0.875rem, 1.5vw, 1.125rem);
+  letter-spacing: 0.34em;
+  margin-right: -0.34em;
   text-transform: uppercase;
-  text-align: center;
-  color: var(--bone);
+  color: #e6c582;
+  text-shadow: 0 0 0.9em rgba(10, 8, 7, 0.95);
 }
-.trailer__play { width: 100%; background: none; border: 0; cursor: pointer; }
+.trailer__play { padding: 0; background: none; border: 0; color: var(--bone); cursor: pointer; }
 .trailer__play svg {
-  width: 72px; height: 72px;
-  padding: 20px;
+  width: 84px; height: 84px;
+  padding: 24px;
   border: 1px solid rgba(232, 223, 210, 0.5);
   border-radius: 50%;
+  background: rgba(10, 8, 7, 0.35);
   transition: border-color 0.3s var(--ease-ui), background-color 0.3s var(--ease-ui);
 }
 .trailer__play:hover svg { border-color: var(--ember); background: rgba(230, 90, 37, 0.15); }
+
+/* Playing: the title gives way to the player, a 16:9 frame over the same picture. */
+.trailer__player {
+  grid-area: 1 / 1;
+  position: relative;
+  width: min(100%, 1200px);
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+}
+.trailer__player[hidden] { display: none; }
+.trailer__player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.trailer__content { grid-area: 1 / 1; }
+.trailer.is-playing .trailer__content,
+.trailer.is-playing .trailer__tag { display: none; }
+
+@media (max-width: 760px) {
+  .trailer { min-height: 88vh; min-height: 88svh; }
+  .trailer__content { margin-top: -14vh; }
+  .trailer__tag { bottom: 22%; }
+}
 
 /* ==========================================================================
    Join the Descent
@@ -584,6 +732,8 @@
 .join {
   position: relative;
   isolation: isolate;
+  /* It begins under the trailer's fading picture: the light is already there as the storm thins out. */
+  margin-top: -15vh;
   padding: var(--section) var(--gutter) calc(var(--section) * 0.9);
 }
 /* The light stays inside the section (it must not wash over the trailer frame above) and fades

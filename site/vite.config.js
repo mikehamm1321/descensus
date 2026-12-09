@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const root = import.meta.dirname;
 const contentFile = resolve(root, 'content.js');
@@ -11,10 +12,31 @@ const templateDir = resolve(root, 'src/templates');
 const load = async (file) => (await import(pathToFileURL(file).href + '?t=' + Date.now())).default;
 
 /**
+ * One short hash of every picture, loop and frame in public/. Their URLs carry it (?v=...), so they can be
+ * cached for a year (vercel.json) and still change the moment any of them does.
+ */
+function mediaVersion() {
+  const hash = createHash('sha1');
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const file = resolve(dir, e.name);
+      if (e.isDirectory()) walk(file);
+      else hash.update(file.slice(root.length)).update(readFileSync(file));
+    }
+  };
+  for (const d of ['img', 'media', 'seq']) {
+    const dir = resolve(root, 'public', d);
+    if (existsSync(dir)) walk(dir);
+  }
+  return hash.digest('hex').slice(0, 10);
+}
+
+/**
  * Renders the page bodies from content.js at build time (and on every dev request),
  * so the shipped HTML is static and complete without JavaScript.
  */
 function contentPages() {
+  const v = mediaVersion();
   return {
     name: 'descensus-content-pages',
     async transformIndexHtml(html, ctx) {
@@ -28,7 +50,7 @@ function contentPages() {
       // Stills that have a depth map (scripts/build-depth.py) move a little through their own depth.
       const depthDir = resolve(root, 'public/img/depth');
       const depth = existsSync(depthDir) ? readdirSync(depthDir).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
-      const { head, body } = render(content, images, { fall, depth });
+      const { head, body } = render(content, images, { fall, depth, v });
       return html.replace('<!--head-->', head).replace('<!--body-->', body);
     },
     async generateBundle() {

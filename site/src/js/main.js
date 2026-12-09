@@ -14,6 +14,7 @@ import { initNav } from './nav.js';
 import { initLightbox } from './lightbox.js';
 import { initTrailer } from './trailer.js';
 import { initSignup } from './signup.js';
+import { initSound } from './sound.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,6 +64,7 @@ initTrailer({ reduced });
 initLoops({ reduced });
 initFall({ reduced });
 initSignup();
+initSound();
 // Headless and remote browsers draw WebGL in software; ?soft=1 lets the depth effect run there for a look.
 initDepth(document, { reduced, allowSoftware: new URLSearchParams(location.search).has('soft') });
 

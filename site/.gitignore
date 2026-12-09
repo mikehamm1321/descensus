@@ -2,4 +2,5 @@ node_modules/
 dist/
 .DS_Store
 .vercel
-screenshots
+# Check-run captures at the project root. The press kit's own screenshots (public/press/screenshots) are tracked.
+/screenshots

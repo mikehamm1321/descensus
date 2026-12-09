@@ -1,18 +1,56 @@
 /* ==========================================================================
    Corvus: who you are. The first thing you meet at the bottom of the fall.
-   A tall in-engine portrait; the name reaches across onto the picture.
+   One full-bleed in-engine portrait. On a wide screen hairlines run out from
+   his gear to its names; on a narrow one the gear is numbered on the picture
+   and listed under his name.
    ========================================================================== */
 
-.corvus { position: relative; padding: var(--section) var(--gutter); }
-.corvus__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+.corvus {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* wide, short windows get a taller section, so the labels at the top and bottom of the picture stay in it */
+  min-height: max(100vh, 56vw);
+  min-height: max(100svh, 56vw);
+  display: flex;
   align-items: center;
-  gap: clamp(2rem, 6vw, 6rem);
-  max-width: var(--max);
-  margin: 0 auto;
+  padding: calc(var(--nav-h) + 2rem) var(--gutter) clamp(4rem, 10vh, 7rem);
 }
-.corvus__text { position: relative; z-index: 2; }
+.corvus__media { position: absolute; inset: 0; z-index: -2; }
+/* The call-outs ride a second plate of the same shape, above the shade, so the dark edges of the section
+   never dim a label. Both plates drift together. */
+.corvus__callouts { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* A plate is the whole picture at its own shape, sized to cover the section with room to drift, and placed
+   so Corvus (48% across the capture) stands a little right of centre. Marks, lines and labels sit on a plate
+   too, positioned in percentages of the picture, so they stay on his gear at any window size. */
+.corvus__plate {
+  --pw: max(118vw, 191vh);
+  --pw: max(118vw, 191svh);
+  --stand: 54vw;
+  --mid: 50%;
+  position: absolute;
+  /* centred on --mid by arithmetic, not a transform: the scroll drift owns the element's transform */
+  top: calc(var(--mid) - var(--pw) * 0.2883);
+  left: calc(var(--stand) - 0.48 * var(--pw));
+  width: var(--pw);
+  aspect-ratio: 5102 / 2942;
+}
+.corvus__img { position: absolute; inset: 0; display: block; }
+.corvus__img img { width: 100%; height: 100%; object-fit: cover; }
+
+.corvus__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 20%),
+    linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.55) 13%, rgba(10, 8, 7, 0) 36%),
+    linear-gradient(to right, rgba(10, 8, 7, 0.78) 0%, rgba(10, 8, 7, 0.4) 30%, rgba(10, 8, 7, 0) 50%);
+}
+
+.corvus__text { position: relative; max-width: 27rem; }
 .corvus__kicker {
   font-family: var(--display);
   font-weight: 500;
@@ -26,7 +64,7 @@
   margin-top: 0.75rem;
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(3.25rem, 9.4vw, 9rem);
+  font-size: clamp(3.25rem, 7.4vw, 7.25rem);
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -35,52 +73,163 @@
 }
 .corvus__name .mask { padding-block: 0.12em; margin-block: -0.12em; }
 .corvus__line {
-  max-width: 25rem;
   margin-top: clamp(1.25rem, 2.4vw, 2rem);
   font-size: clamp(1.125rem, 1.6vw, 1.4375rem);
   line-height: 1.5;
   color: var(--bone-dim);
   text-wrap: pretty;
+  text-shadow: 0 0 0.8em rgba(10, 8, 7, 0.9);
+}
+.corvus__tag { position: absolute; right: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); margin: 0; }
+
+/* ---- Gear on the picture ---- */
+
+.corvus__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.corvus__lines path {
+  fill: none;
+  stroke: rgba(230, 197, 130, 0.8);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.gear-mark {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  border: 1px solid #f0d595;
+  background: rgba(10, 8, 7, 0.6);
+  box-shadow: 0 0 14px rgba(230, 197, 130, 0.7);
+}
+.gear-mark span { display: none; }
+.gear-label {
+  position: absolute;
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding-left: 0.8rem;
+  translate: 0 -50%;
+  white-space: nowrap;
+  text-shadow: 0 0 0.8em rgba(10, 8, 7, 0.95), 0 0 0.3em rgba(10, 8, 7, 0.8);
+}
+.gear-label--left { padding: 0 0.8rem 0 0; translate: -100% -50%; text-align: right; }
+.gear-label b {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.gear-label i { font-size: 1.0625rem; line-height: 1.3; color: var(--bone-dim); }
+
+/* The list under his name: for screen readers always, on screen when the labels don't fit. */
+.corvus__gear {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.corvus__figure { position: relative; }
-.corvus__frame {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background: var(--stone);
+/* With scripted motion the gear waits for the picture to open, then comes up piece by piece: the mark,
+   its hairline, its name. (A drawn-on line would need dash lengths, which browsers measure differently
+   on a stretched SVG; a fade is the same everywhere.) */
+.motion .corvus__lines path,
+.motion .gear-mark,
+.motion .gear-label { opacity: 0; transition: opacity 0.8s var(--ease-ui); }
+.motion .gear-label { transition: opacity 0.8s var(--ease-ui), transform 0.8s var(--ease-out); transform: translateY(0.5rem); }
+.motion .is-shown .corvus__lines path,
+.motion .is-shown .gear-mark,
+.motion .is-shown .gear-label { opacity: 1; }
+.motion .is-shown .gear-label { transform: none; }
+.motion .gear-mark { transition-delay: calc(var(--i, 0) * 0.3s); }
+.motion .corvus__lines path { transition-delay: calc(var(--i, 0) * 0.3s + 0.12s); }
+.motion .gear-label { transition-delay: calc(var(--i, 0) * 0.3s + 0.24s); }
+
+/* ---- Narrower than the labels need: numbered marks and a list ---- */
+
+@media (max-width: 1199px) {
+  .corvus__lines, .gear-label { display: none; }
+  .gear-mark {
+    width: 24px;
+    height: 24px;
+    rotate: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(10, 8, 7, 0.72);
+  }
+  .gear-mark span {
+    display: block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #f0d595;
+  }
+  .corvus__gear {
+    position: static;
+    width: auto; height: auto;
+    margin: clamp(1.4rem, 3vw, 2rem) 0 0;
+    overflow: visible; clip: auto;
+    white-space: normal;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    gap: 0.7rem 1.75rem;
+  }
+  .corvus__gear li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.7rem; align-items: baseline; }
+  .corvus__gear-n {
+    grid-row: span 2;
+    align-self: center;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #f0d595;
+    border-radius: 50%;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #f0d595;
+  }
+  .corvus__gear b {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .corvus__gear i { grid-column: 2; font-size: 1rem; line-height: 1.3; color: var(--bone-dim); }
 }
-.corvus__img { position: absolute; inset: -5% 0; display: block; }
-.corvus__img img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 38%; }
-/* Edge falloff, plus a gold tick at each corner of the frame. */
-.corvus__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  --tick: rgba(217, 180, 106, 0.8);
-  --len: clamp(16px, 2vw, 28px);
-  --in: clamp(10px, 1.2vw, 18px);
-  background:
-    linear-gradient(var(--tick), var(--tick)) var(--in) var(--in) / var(--len) 1px no-repeat,
-    linear-gradient(var(--tick), var(--tick)) var(--in) var(--in) / 1px var(--len) no-repeat,
-    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) var(--in) / var(--len) 1px no-repeat,
-    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) var(--in) / 1px var(--len) no-repeat,
-    linear-gradient(var(--tick), var(--tick)) var(--in) calc(100% - var(--in)) / var(--len) 1px no-repeat,
-    linear-gradient(var(--tick), var(--tick)) var(--in) calc(100% - var(--in)) / 1px var(--len) no-repeat,
-    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) calc(100% - var(--in)) / var(--len) 1px no-repeat,
-    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) calc(100% - var(--in)) / 1px var(--len) no-repeat,
-    linear-gradient(to top, rgba(10, 8, 7, 0.6) 0%, rgba(10, 8, 7, 0) 30%);
-  box-shadow: inset 0 0 140px rgba(10, 8, 7, 0.55);
+
+/* A tall tablet crops the picture's sides: gear out at the edge (the shield) is left off. */
+@media (min-width: 900px) and (max-width: 1199px) and (max-aspect-ratio: 1/1) {
+  .gear--wide { display: none !important; }
 }
-.corvus__tag { margin-top: 1rem; }
 
 @media (max-width: 899px) {
-  .corvus__inner { grid-template-columns: 1fr; gap: 0; }
-  .corvus__figure { order: -1; }
-  .corvus__frame { aspect-ratio: 4 / 4.6; margin-inline: calc(var(--gutter) * -1); }
-  .corvus__text { margin-top: 1.75rem; }
+  /* A tall screen: he stands in the middle and the words sit at his feet. */
+  .corvus { align-items: flex-end; padding-bottom: clamp(4.5rem, 11vh, 6.5rem); }
+  .corvus__plate { --stand: 50vw; --mid: 44%; }
+  .corvus__shade {
+    background:
+      linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 16%),
+      linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.92) 24%, rgba(10, 8, 7, 0.6) 44%, rgba(10, 8, 7, 0) 62%);
+  }
+  .corvus__text { max-width: none; width: 100%; }
   .corvus__name { font-size: clamp(3.25rem, 17vw, 6rem); }
-  .corvus__tag { position: absolute; left: 0.25rem; bottom: 1.6rem; z-index: 2; margin: 0; }
+  /* The words stand over his chest here, so the picture carries no marks; the list has a diamond for each. */
+  .gear-mark { display: none; }
+  .corvus__gear-n {
+    width: 9px;
+    height: 9px;
+    margin: 0 0.35rem;
+    rotate: 45deg;
+    border-radius: 0;
+    font-size: 0;
+    box-shadow: 0 0 10px rgba(230, 197, 130, 0.55);
+  }
+  .corvus__tag { right: auto; left: var(--gutter); }
 }

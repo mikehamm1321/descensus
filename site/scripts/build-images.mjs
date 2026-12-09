@@ -28,13 +28,25 @@ const FALLBACK_WIDTH = 1600;
 const SHOTS = {
   'abyss': ['Descensus_Screenshot_Abyss.png', 'Descensus_Screenshot_Abyss(4).png'],
   'anathema': ['Descensus_Screenshot_Anathema.png', 'Descensus_Screenshot_Anathema(1).png'],
-  'battle-angel-01': ['Descensus_Screenshot_Battle_Angel_01.png'],
-  'battle-angel-02': ['Descensus_Screenshot_Battle_Angel_02.png'],
-  'battle-angel-03': ['Descensus_Screenshot_Battle_Angel_03.png'],
   'corvus-01': ['Descensus_Screenshot_Corvus_Armor_01.png'],
   'corvus-02': ['Descensus_Screenshot_Corvus_Armor_02.png'],
   'lost-soul': ['Descensus_Screenshot_Lost_Soul_01.png'],
+  // From the "Screenshots Combat" folder in Drive (same 5102 x 2942 captures); the number is the file's own.
+  'anathema-06': ['Combat_Anathema_06.png'],
+  'anathema-07': ['Combat_Anathema_07.png'],
+  'anathema-16': ['Combat_Anathema_16.png'],
+  'anathema-17': ['Combat_Anathema_17.png'],
+  'goat-01': ['Combat_Goat_Enemy_01.png'],
+  'goat-02': ['Combat_Goat_Enemy_02.png'],
+  'goat-03': ['Combat_Goat_Enemy_03.png'],
+  'goat-04': ['Combat_Goat_Enemy_04.png'],
+  'goat-08': ['Combat_Goat_Enemy_08.png'],
+  'lost-soul-05': ['Combat_Lost_Soul_05.png'],
+  'lost-soul-06': ['Combat_Lost_Soul_06.png'],
 };
+
+// The press kit's screenshots, in the order of content.js -> press.screenshots (all in-engine).
+const PRESS_SHOTS = ['abyss', 'anathema', 'goat-08', 'lost-soul', 'anathema-06', 'goat-04', 'goat-02', 'anathema-17', 'corvus-01', 'corvus-02'];
 
 // Stills from the cinematics, not captured in-engine. The page labels them "Cinematic", and they stay out
 // of the press kit, whose screenshots are all in-engine.
@@ -55,7 +67,8 @@ const POSTERS = {
   // First frames of the loops: the picture each video fades in over.
   'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1600, 2560] },
   'harrowing-poster': { file: path.join(ROOT, 'scripts/.harrowing-poster.png'), widths: [960, 1600, 2560] },
-  'trailer-poster': { file: path.join(ROOT, 'scripts/.trailer-poster.png'), widths: [960, 1600] },
+  // Full-bleed since the trailer section lost its frame, so it goes up to the clip's own 1920 px.
+  'trailer-poster': { file: path.join(ROOT, 'scripts/.trailer-poster.png'), widths: [960, 1600, 1920] },
 };
 
 const exists = (p) => access(p).then(() => true, () => false);
@@ -111,9 +124,10 @@ async function stagePosters(manifest) {
 
 async function stagePress() {
   const dir = path.join(PRESS, 'screenshots');
+  await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
   const files = [];
-  for (const slug of Object.keys(SHOTS)) {
+  for (const slug of PRESS_SHOTS) {
     const name = `descensus-${slug}.jpg`;
     await sharp(await master(slug)).resize({ width: 3840 }).jpeg({ quality: 88, mozjpeg: true }).toFile(path.join(dir, name));
     files.push(name);

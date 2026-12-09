@@ -5,14 +5,14 @@
   "segments": [
     { "name": "rift", "file": "ov14_ld_a_seedance_2_5_t1.mp4", "in": 0.6, "out": 2.6, "step": 3, "blendIn": 0, "phoneFocus": [0.45, 0.45], "still": 1.5 },
     { "name": "rim", "file": "ov14_dv_b_seedance_2_5_t1.mp4", "in": 1.2, "out": 1.9, "step": 2, "blendIn": 8, "phoneFocus": [0.62, 0.63] },
-    { "name": "dive", "file": "ov14_dv_b_seedance_2_5_t1.mp4", "in": 1.9, "out": 3.1, "step": 1, "blendIn": 0, "phoneFocus": [0.63, 0.66] },
-    { "name": "dark", "file": "ov14_dv_b_seedance_2_5_t1.mp4", "in": 3.1, "out": 3.75, "step": 2, "blendIn": 0, "phoneFocus": [0.66, 0.6] },
+    { "name": "dive", "file": "ov14_dv_b_seedance_2_5_t1.mp4", "in": 1.9, "out": 2.65, "step": 1, "blendIn": 0, "phoneFocus": [0.63, 0.66] },
+    { "name": "dark", "file": "ov14_dv_b_seedance_2_5_t1.mp4", "in": 3.2, "out": 3.75, "step": 2, "blendIn": 6, "phoneFocus": [0.66, 0.6] },
     { "name": "edge", "file": "ov13_edge_seedance_2_5_t1.mp4", "in": 1.2, "out": 1.7, "step": 2, "blendIn": 8, "phoneFocus": [0.3, 0.33], "still": 1.4 },
     { "name": "edge-step", "file": "ov13_edge_seedance_2_5_t1.mp4", "in": 1.7, "out": 2.75, "step": 1, "blendIn": 0, "phoneFocus": [0.33, 0.62] },
     { "name": "fall", "file": "ov4_fall_seedance_2_5_t1.mp4", "in": 0.6, "out": 2.6, "step": 2, "blendIn": 8, "phoneFocus": [0.56, 0.54], "still": 2.3 },
     { "name": "fall-near", "file": "ov4_fall_seedance_2_5_t1.mp4", "in": 2.6, "out": 4.6, "step": 1, "blendIn": 0, "phoneFocus": [0.54, 0.5] },
     { "name": "chasm", "file": "op_fall_minimax_h3_t1.mp4", "in": 1.15, "out": 5.1, "step": 2, "blendIn": 10, "phoneFocus": [0.48, 0.46], "still": 3.6 },
-    { "name": "abyss", "file": "abyss_seedance_2_5_t1.mp4", "in": 0.4, "out": 4.0, "step": 2, "blendIn": 12, "phoneFocus": [0.28, 0.3], "still": 1.6 }
+    { "name": "abyss", "file": "abyss_seedance_2_5_t1.mp4", "in": 0.4, "out": 4.0, "step": 2, "blendIn": 12, "phoneFocus": [0.42, 0.36], "still": 1.6 }
   ],
   "sets": [
     { "id": "1920", "width": 1920, "height": 1080, "format": "avif", "quality": 60 },

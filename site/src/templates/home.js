@@ -1,4 +1,4 @@
-import { esc, ext, picture, head, icons, footer } from './partials.js';
+import { esc, ext, picture, head, icons, footer, asset, setVersion } from './partials.js';
 
 // Full-bleed stills are drawn a little larger than the frame (parallax travel, the Descent's slow pull-back),
 // so ask for enough pixels to cover that: 1.10 x the frame height x the 1.734 picture ratio.
@@ -17,11 +17,12 @@ const FALL_CUES = [
   { enter: 'chasm', leave: 'chasm', still: 'chasm' },   // the landing itself plays without words
 ];
 
-export default function home(content, images, { fall, depth = [] } = {}) {
+export default function home(content, images, { fall, depth = [], v = '' } = {}) {
+  setVersion(v);
   // Marks a still's wrapper for the depth effect when a depth map exists for it (src/js/depth.js).
   const deep = (slug, strength) => depth.includes(slug)
-    ? ` data-depth="/img/depth/${slug}.webp"${strength ? ` data-depth-strength="${strength}"` : ''}` : '';
-  const { site, wishlist, hero, nav, descent, corvus, harrowing, world, below, trailer, join } = content;
+    ? ` data-depth="${asset(`/img/depth/${slug}.webp`)}"${strength ? ` data-depth-strength="${strength}"` : ''}` : '';
+  const { site, wishlist, hero, facts = [], nav, descent, corvus, harrowing, world, below, trailer, join } = content;
   // Until there is a real Steam page, the Steam button becomes the email sign-up button.
   const wish = (cls = '') => wishlist.url
     ? `<a class="btn btn--ember ${cls}" href="${esc(wishlist.url)}"${ext(wishlist.url)}>${esc(wishlist.label)}</a>`
@@ -44,10 +45,10 @@ export default function home(content, images, { fall, depth = [] } = {}) {
   const still = (name) => {
     const st = fall && fall.stills.find((x) => x.segment === name);
     if (!st) return '';
-    const set = (fmt) => st.sources[fmt].map(([w, file]) => `/seq/fall/${file} ${w}w`).join(', ');
+    const set = (fmt) => st.sources[fmt].map(([w, file]) => `${asset(`/seq/fall/${file}`)} ${w}w`).join(', ');
     const [w, file] = st.sources.jpg[0];
     return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${HERO_SIZES}">` +
-      `<img src="/seq/fall/${file}" srcset="${set('jpg')}" sizes="${HERO_SIZES}" width="${w}" height="${Math.round(w * 9 / 16)}" alt="" loading="lazy" decoding="async"></picture>`;
+      `<img src="${asset(`/seq/fall/${file}`)}" srcset="${set('jpg')}" sizes="${HERO_SIZES}" width="${w}" height="${Math.round(w * 9 / 16)}" alt="" loading="lazy" decoding="async"></picture>`;
   };
 
   const links = [
@@ -68,35 +69,56 @@ export default function home(content, images, { fall, depth = [] } = {}) {
     ? `<span class="tag ${cls}">${esc(hero.tagCinematic)}</span>`
     : `<span class="tag tag--engine ${cls}">${esc(hero.tagEngine)}</span>`;
 
+  // The gallery runs in rows: a full-bleed frame, a wide one beside a tall one, the same mirrored, and so on.
   const shotLayout = [
     { cls: 'shot--wide', sizes: '100vw' },
-    { cls: 'shot--angel', sizes: '(min-width: 900px) 70vw, 140vw' },
-    { cls: 'shot--legionary', sizes: '(min-width: 900px) 72vw, 175vw' },
+    { cls: 'shot--a', sizes: '(min-width: 900px) 64vw, 100vw' },
+    { cls: 'shot--b', sizes: '(min-width: 900px) 46vw, 110vw' },
+    { cls: 'shot--c', sizes: '(min-width: 900px) 50vw, 110vw' },
+    { cls: 'shot--d', sizes: '(min-width: 900px) 58vw, 100vw' },
+    { cls: 'shot--wide', sizes: '100vw' },
+    { cls: 'shot--e', sizes: '(min-width: 900px) 50vw, 100vw' },
+    { cls: 'shot--f', sizes: '(min-width: 900px) 50vw, 100vw' },
   ];
   const shots = world.shots.map((s, i) => {
-    const l = shotLayout[i] || shotLayout[0];
+    const l = shotLayout[i % shotLayout.length];
     return `
       <figure class="shot ${l.cls}" data-reveal${s.focus ? ` style="--focus: ${esc(s.focus)}"` : ''}>
         <button class="shot__frame" type="button" data-lightbox-open="${i}" aria-label="${esc(world.viewLarger)}: ${esc(s.caption)}">
           <span class="shot__img" data-parallax${deep(s.image)}>${picture(images, s.image, { alt: s.alt, sizes: l.sizes })}</span>
           <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
         </button>
-        <figcaption class="shot__caption"><span class="shot__name">${esc(s.caption)}</span>${origin(s, 'shot__tag')}</figcaption>
+        <figcaption class="shot__caption"><span class="shot__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="shot__name">${esc(s.caption)}</span>${origin(s, 'shot__tag')}</figcaption>
       </figure>`;
   }).join('');
 
   const foes = below.enemies.map((e, i) => `
-      <article class="foe ${i % 2 ? 'foe--right' : 'foe--left'}" data-foe data-image="${esc(e.image)}" aria-labelledby="foe-${i}">
+      <article class="foe ${i % 2 ? 'foe--right' : 'foe--left'}" data-foe data-image="${esc(e.image)}" aria-labelledby="foe-${i}"${e.focus ? ` style="--focus: ${esc(e.focus)}"` : ''}>
         <div class="foe__media">
           <span class="foe__img" data-parallax${deep(e.image)}>${picture(images, e.image, { alt: e.alt, sizes: FULL_BLEED })}</span>
           <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
         </div>
         <p class="foe__tag">${origin(e)}</p>
         <div class="foe__text">
+          <p class="foe__num" aria-hidden="true">${NUMERALS[i] || i + 1}</p>
           <h3 class="foe__name" id="foe-${i}" style="--chars: ${e.name.length}"><span class="mask"><span class="mask__in">${esc(e.name)}</span></span></h3>
           <p class="foe__line"><span class="mask"><span class="mask__in">${esc(e.line)}</span></span></p>
         </div>
       </article>`).join('');
+
+  // One ambience track, three buttons (hero corner, top bar, menu). src/js/sound.js keeps them in step.
+  const sound = (cls, text = '') => hero.ambience ? `<button class="${cls}" type="button" aria-pressed="false" data-sound
+          data-src="${esc(asset(hero.ambience))}" data-loop="${esc(hero.ambienceLoop || '')}" data-label-on="${esc(hero.soundOn)}" data-label-off="${esc(hero.soundOff)}" aria-label="${esc(hero.soundOn)}">
+          <span class="ctrl__off">${icons.soundOff}</span><span class="ctrl__on">${icons.soundOn}</span>${text}
+        </button>` : '';
+
+  // Corvus's gear: a mark on the picture, a hairline, a label. Coordinates are percentages of the picture.
+  const gear = (corvus.gear || []).map((g, i) => {
+    const [ax, ay] = g.at.split(' ').map(parseFloat);
+    const [lx, ly] = g.label.split(' ').map(parseFloat);
+    const left = g.side === 'left';
+    return { ...g, n: i + 1, ax, ay, lx, ly, left, d: `M${ax} ${ay} L${lx + (left ? 3 : -3)} ${ly} L${lx} ${ly}` };
+  });
 
   const social = join.social.map((s) => `
           <li><a href="${esc(s.url)}"${ext(s.url)}>${icons[s.name] || ''}<span>${esc(s.name)}</span></a></li>`).join('');
@@ -108,6 +130,7 @@ export default function home(content, images, { fall, depth = [] } = {}) {
     <div class="nav__inner">
       <a class="nav__mark" href="#top">${esc(site.name)}</a>
       <nav class="nav__links" aria-label="Sections"><ul>${links}</ul></nav>
+      ${sound('ctrl ctrl--sm nav__sound')}
       ${wish('btn--sm nav__wish')}
       <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open><span class="nav__menu-icon" aria-hidden="true"></span><span class="nav__menu-label">${esc(nav.menu)}</span></button>
     </div>
@@ -117,10 +140,12 @@ export default function home(content, images, { fall, depth = [] } = {}) {
     <button class="menu__close" type="button" data-menu-close>${icons.close}<span>${esc(nav.close)}</span></button>
     <nav aria-label="Sections"><ul class="menu__links">${links}</ul></nav>
     ${wish()}
+    ${sound('menu__sound', `<span class="menu__sound-text">${esc(hero.soundLabel || 'Sound')}</span>`)}
   </div>
 
   <main id="main">
-    <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="first" id="top">
+    <section class="hero" aria-labelledby="hero-title">
       <div class="hero__media">
         ${picture(images, 'hero-poster', { alt: '', sizes: HERO_SIZES, priority: true, cls: 'hero__poster' })}
         <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video data-base="/media/hero"></video>
@@ -150,14 +175,16 @@ export default function home(content, images, { fall, depth = [] } = {}) {
           data-label-pause="${esc(hero.videoPause)}" data-label-play="${esc(hero.videoPlay)}" aria-label="${esc(hero.videoPause)}">
           <span class="ctrl__pause">${icons.pause}</span><span class="ctrl__play">${icons.play}</span>
         </button>
-        <button class="ctrl" type="button" aria-pressed="false" data-sound${hero.ambience ? '' : ' hidden'}
-          data-src="${esc(hero.ambience)}" data-label-on="${esc(hero.soundOn)}" data-label-off="${esc(hero.soundOff)}" aria-label="${esc(hero.soundOn)}">
-          <span class="ctrl__off">${icons.soundOff}</span><span class="ctrl__on">${icons.soundOn}</span>
-        </button>
+        ${sound('ctrl')}
       </div>
     </section>
+${facts.length ? `
+    <dl class="facts intro" aria-label="${esc(site.name)}">
+      ${facts.map(([k, val]) => `<div class="facts__item"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('\n      ')}
+    </dl>` : ''}
+    </div>
 
-    <section class="fall" id="descent" aria-labelledby="descent-title" data-fall data-manifest="/seq/fall/manifest.json">
+    <section class="fall" id="descent" aria-labelledby="descent-title" data-fall data-manifest="${asset('/seq/fall/manifest.json')}">
       <div class="fall__stage">
         <h2 class="sr-only" id="descent-title">${esc(descent.title)}</h2>
         <canvas class="fall__canvas" data-fall-canvas aria-hidden="true"></canvas>
@@ -179,21 +206,33 @@ export default function home(content, images, { fall, depth = [] } = {}) {
       </div>
     </section>
 
-    <section class="corvus" id="corvus" aria-labelledby="corvus-title">
-      <div class="corvus__inner">
-        <div class="corvus__text">
-          <p class="corvus__kicker"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.kicker)}</span></span></p>
-          <h2 class="corvus__name" id="corvus-title"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.name)}</span></span></h2>
-          ${corvus.lines.map((l) => `<p class="corvus__line">${esc(l)}</p>`).join('\n          ')}
+    <section class="corvus" id="corvus" aria-labelledby="corvus-title" data-corvus>
+      <div class="corvus__media">
+        <div class="corvus__plate" data-parallax>
+          <span class="corvus__img"${deep('corvus-01')}>${picture(images, 'corvus-01', { alt: corvus.alt, sizes: '(max-aspect-ratio: 162/100) 191vh, 118vw' })}</span>
         </div>
-        <figure class="corvus__figure">
-          <div class="corvus__frame" data-unveil>
-            <span class="corvus__img" data-parallax${deep('corvus-01')}>${picture(images, 'corvus-01', { alt: corvus.alt, sizes: '(min-width: 900px) 100vw, 200vw' })}</span>
-            <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
-          </div>
-          <figcaption class="tag tag--engine corvus__tag">${esc(hero.tagEngine)}</figcaption>
-        </figure>
+        <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
       </div>
+      <div class="corvus__shade" aria-hidden="true"></div>
+      ${gear.length ? `<div class="corvus__callouts" aria-hidden="true">
+        <div class="corvus__plate" data-parallax>
+          <svg class="corvus__lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+            ${gear.map((g) => `<path d="${g.d}" style="--i: ${g.n - 1}"/>`).join('')}
+          </svg>
+          ${gear.map((g) => `<span class="gear-mark${g.wide ? ' gear--wide' : ''}" style="left: ${g.ax}%; top: ${g.ay}%; --i: ${g.n - 1}"><span>${g.n}</span></span>
+          <p class="gear-label${g.left ? ' gear-label--left' : ''}" style="left: ${g.lx}%; top: ${g.ly}%; --i: ${g.n - 1}"><b>${esc(g.name)}</b><i>${esc(g.note)}</i></p>`).join('\n          ')}
+        </div>
+      </div>` : ''}
+      <div class="corvus__text">
+        <p class="corvus__kicker"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.kicker)}</span></span></p>
+        <h2 class="corvus__name" id="corvus-title"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.name)}</span></span></h2>
+        ${corvus.lines.map((l) => `<p class="corvus__line">${esc(l)}</p>`).join('\n        ')}
+        ${gear.length ? `<h3 class="sr-only">${esc(corvus.gearTitle)}</h3>
+        <ol class="corvus__gear">
+          ${gear.map((g) => `<li${g.wide ? ' class="gear--wide"' : ''}><span class="corvus__gear-n" aria-hidden="true">${g.n}</span><b>${esc(g.name)}</b> <i>${esc(g.note)}</i></li>`).join('\n          ')}
+        </ol>` : ''}
+      </div>
+      <p class="tag tag--engine corvus__tag">${esc(hero.tagEngine)}</p>
     </section>
 
     <section class="below" id="below" aria-labelledby="below-title">
@@ -216,8 +255,12 @@ export default function home(content, images, { fall, depth = [] } = {}) {
     <section class="harrowing" id="harrowing" aria-labelledby="harrowing-title" data-harrowing>
       <div class="harrowing__stage">
         <div class="harrowing__media">
-          ${picture(images, 'harrowing-poster', { alt: '', sizes: HERO_SIZES })}
-          <video class="harrowing__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-loop data-base="/media/harrowing" data-heights="1440,1080,720"></video>
+          ${harrowing.pillars.map((p, i) => p.image ? `<div class="harrowing__layer" data-layer="${i}"${p.focus ? ` style="--focus: ${esc(p.focus)}"` : ''}>
+            <span class="harrowing__img">${picture(images, p.image, { alt: p.alt, sizes: FULL_BLEED })}</span>
+          </div>` : `<div class="harrowing__layer harrowing__layer--loop" data-layer="${i}">
+            <span class="harrowing__img">${picture(images, 'harrowing-poster', { alt: harrowing.imageAlt, sizes: HERO_SIZES })}
+            <video class="harrowing__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-loop data-base="/media/harrowing" data-heights="1440,1080,720"></video></span>
+          </div>`).join('\n          ')}
         </div>
         <div class="harrowing__shade" aria-hidden="true"></div>
         <div class="harrowing__light" aria-hidden="true"></div>
@@ -234,23 +277,26 @@ export default function home(content, images, { fall, depth = [] } = {}) {
           <cite>${esc(harrowing.verseSource)}</cite>
         </blockquote>
         <ol class="deeds__ticks" aria-hidden="true">${harrowing.pillars.map(() => '<li></li>').join('')}</ol>
-        <p class="tag tag--engine harrowing__tag">${esc(hero.tagEngine)}</p>
+        <div class="harrowing__tags">${harrowing.pillars.map((p) => `<p class="harrowing__tag">${origin(p.image ? p : {})}</p>`).join('')}</div>
       </div>
     </section>
 
-    <section class="trailer" id="trailer" aria-labelledby="trailer-title">
-      <header class="section-head">
-        <h2 class="section-title" id="trailer-title"><span class="mask"><span class="mask__in" data-rise>${esc(trailer.title)}</span></span></h2>
-      </header>
-      <div class="trailer__frame" data-trailer data-youtube-id="${esc(trailer.youtubeId)}" data-title="${esc(site.name)}: ${esc(trailer.title)}">
-        ${picture(images, 'trailer-poster', { alt: '', sizes: '(min-width: 1280px) 1200px, 94vw', cls: 'trailer__poster' })}
+    <section class="trailer" id="trailer" aria-labelledby="trailer-title" data-trailer data-youtube-id="${esc(trailer.youtubeId)}" data-title="${esc(site.name)}: ${esc(trailer.title)}">
+      <div class="trailer__media">
+        ${picture(images, 'trailer-poster', { alt: '', sizes: HERO_SIZES, cls: 'trailer__poster' })}
         <video class="trailer__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-base="/media/trailer"></video>
-        <div class="trailer__veil" aria-hidden="true"></div>
-        <p class="tag trailer__tag">${esc(hero.tagCinematic)}</p>
+      </div>
+      <div class="trailer__veil" aria-hidden="true"></div>
+      <div class="trailer__content">
+        <header class="section-head">
+          <h2 class="section-title" id="trailer-title"><span class="mask"><span class="mask__in" data-rise>${esc(trailer.title)}</span></span></h2>
+        </header>
         ${trailer.youtubeId
           ? `<button class="trailer__play" type="button" data-trailer-play>${icons.play}<span>${esc(trailer.play)}</span></button>`
           : `<p class="trailer__soon">${esc(trailer.comingSoon)}</p>`}
       </div>
+      <div class="trailer__player" data-trailer-player hidden></div>
+      <p class="tag trailer__tag">${esc(hero.tagCinematic)}</p>
     </section>
 
     <section class="join" id="join" aria-labelledby="join-title">

@@ -7,7 +7,6 @@ export function initHero({ reduced }) {
   const hero = document.querySelector('.hero');
   const video = document.querySelector('[data-hero-video]');
   const toggle = document.querySelector('[data-video-toggle]');
-  const sound = document.querySelector('[data-sound]');
   if (!hero || !video) return;
 
   // The Abyss loop is a 1440p master. Phones and ordinary laptops get 1080p; only a frame
@@ -52,23 +51,6 @@ export function initHero({ reduced }) {
     else video.pause();
   }).observe(hero);
 
-  // Optional ambience track (content.js -> hero.ambience).
-  if (sound && sound.dataset.src) {
-    let audio;
-    sound.addEventListener('click', () => {
-      audio = audio || Object.assign(new Audio(sound.dataset.src), { loop: true, volume: 0 });
-      const on = sound.getAttribute('aria-pressed') !== 'true';
-      sound.setAttribute('aria-pressed', String(on));
-      sound.setAttribute('aria-label', on ? sound.dataset.labelOff : sound.dataset.labelOn);
-      if (on) {
-        audio.play().catch(() => {});
-        gsap.to(audio, { volume: 0.6, duration: 2, ease: 'power2.out' });
-      } else {
-        gsap.to(audio, { volume: 0, duration: 0.8, ease: 'power2.out', onComplete: () => audio.pause() });
-      }
-    });
-  }
-
   intro({ reduced });
 
   if (!reduced) {
@@ -85,7 +67,7 @@ function intro({ reduced }) {
   root.classList.add('intro-on');
   const letters = gsap.utils.toArray('.wordmark__l');
   const lintels = gsap.utils.toArray('.lintel');
-  const rest = ['.wordmark__sub', '.hero__tagline .mask__in', '.hero__cta', '.hero__controls', '.hero__tag'];
+  const rest = ['.wordmark__sub', '.hero__tagline .mask__in', '.hero__cta', '.hero__controls', '.hero__tag', '.facts'];
 
   // Late script (slow connection) or reduced motion: show everything, no sequence.
   if (reduced || performance.now() > 3200) {
@@ -111,5 +93,5 @@ function intro({ reduced }) {
     .fromTo('.hero__cta',
       { opacity: 1, y: 14, clipPath: 'inset(0% 0% 100% 0%)' },
       { y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power3.out', clearProps: 'clipPath' }, 2.2)
-    .fromTo(['.hero__controls', '.hero__tag'], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 2.6);
+    .fromTo(['.hero__controls', '.hero__tag', '.facts'], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 2.6);
 }
