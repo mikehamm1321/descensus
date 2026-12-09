@@ -46,4 +46,4 @@ node scripts/shoot.mjs screenshots/out 1440 900   # section-by-section screensho
 node scripts/check.mjs                            # keyboard, reduced motion, menu, signup (preview server running)
 ```
 
-Both use the Playwright Chromium already on this machine.
+Both scripts use the Chromium revision pinned by Playwright. After `npm ci`, run `npx playwright install chromium` if that revision is missing from the browser cache.

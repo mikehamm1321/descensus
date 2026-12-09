@@ -9,6 +9,9 @@ Updated Dec 7, 2026. A session updates this before it ends.
   holds the game branches' LFS files.
 - Dec 7: `AGENTS.md` added at the root, so Codex sessions here get the map and rules.
 
+## Done lately
+- Dec 9: verified the site build and corrected the browser-check prerequisite. The PC's Edge run passed 20 of 22 behavior checks.
+
 ## Next
 
 ## Blocked
