@@ -8,7 +8,8 @@ const width = +W, height = +H;
 const mobile = width < 768;
 await mkdir(OUT, { recursive: true });
 
-const browser = await chromium.launch();
+// CHROMIUM=/path/to/chromium uses a browser other than the one this Playwright version downloads.
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage({
   viewport: { width, height },
   deviceScaleFactor: mobile ? 3 : 1,

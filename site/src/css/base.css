@@ -120,31 +120,128 @@ ul, ol { padding: 0; list-style: none; }
 .mask { display: block; overflow: hidden; padding-block: 0.08em; margin-block: -0.08em; }
 .mask__in { display: block; will-change: transform; }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: a forged plate, hot from the inside ----------
+   The plate is a pseudo-element so its cut corners can be clipped while the glow and the
+   drop shadow on the button itself stay unclipped. */
 
 .btn {
+  --h: 54px;
+  --cut: 10px;
+  --plate: radial-gradient(120% 150% at 50% 125%, #ffb163 0%, #f0702c 36%, #c9431b 70%, #8f2a12 100%);
+  --edge-top: rgba(255, 222, 184, 0.7);
+  --edge-bottom: rgba(58, 12, 2, 0.6);
+  --engrave: rgba(40, 12, 3, 0.34);
+  --glow: rgba(240, 112, 44, 0.55);
+  --corners: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 2em;
+  gap: 0.9em;
+  min-height: var(--h);
+  padding: 0 2.2em;
   border: 0;
+  background: none;
   font-family: var(--display);
   font-weight: 700;
   font-size: var(--t-xs);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
+  color: #1c0b04;
+  text-shadow: 0 1px 0 rgba(255, 214, 170, 0.35);
   cursor: pointer;
-  transition: background-color 0.3s var(--ease-ui), box-shadow 0.45s var(--ease-ui);
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+  transition: filter 0.5s var(--ease-ui), transform 0.16s var(--ease-ui);
 }
-.btn--ember { background: var(--ember); color: var(--void); }
-.btn--ember:hover {
-  background: var(--ember-hot);
-  box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.35), 0 0 40px rgba(230, 90, 37, 0.42);
+.btn::before,
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--corners);
 }
-.btn--sm { min-height: 40px; padding: 0 1.3em; font-size: 0.8125rem; }
+/* The plate: a lit top edge, a dark bottom edge, an engraved inner frame, heat pooled at the bottom. */
+.btn::before {
+  z-index: -2;
+  background:
+    linear-gradient(var(--edge-top), var(--edge-top)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--edge-bottom), var(--edge-bottom)) 0 100% / 100% 2px no-repeat,
+    linear-gradient(var(--engrave), var(--engrave)) 9px 5px / calc(100% - 18px) 1px no-repeat,
+    linear-gradient(var(--engrave), var(--engrave)) 9px calc(100% - 5px) / calc(100% - 18px) 1px no-repeat,
+    var(--plate);
+}
+/* Heat that rises through the plate on hover and focus. */
+.btn::after {
+  z-index: -1;
+  background: radial-gradient(95% 130% at 50% 135%, rgba(255, 240, 200, 0.95), rgba(255, 176, 96, 0.55) 42%, rgba(255, 140, 60, 0) 76%);
+  opacity: 0;
+  transform: translateY(35%);
+  transition: opacity 0.5s var(--ease-ui), transform 0.8s var(--ease-out);
+}
+.btn:hover::after,
+.btn:focus-visible::after { opacity: 1; transform: none; }
+.btn:hover,
+.btn:focus-visible { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px var(--glow)); }
+.btn:active { transform: translateY(1px) scale(0.992); transition-duration: 0.06s; }
+.btn:active::after { opacity: 0.6; }
+
+/* Cold iron with a gold edge: for the second action in a pair. */
+.btn--iron {
+  --plate: linear-gradient(180deg, #2c2529 0%, #1b1619 55%, #120e10 100%);
+  --edge-top: rgba(217, 180, 106, 0.6);
+  --edge-bottom: rgba(0, 0, 0, 0.7);
+  --engrave: rgba(217, 180, 106, 0.2);
+  --glow: rgba(217, 180, 106, 0.3);
+  color: var(--bone);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.btn--iron::after {
+  background: radial-gradient(95% 130% at 50% 135%, rgba(217, 180, 106, 0.4), rgba(217, 180, 106, 0.12) 45%, rgba(217, 180, 106, 0) 76%);
+}
+
+/* Gold, lit from above: the one action at the end of the page, after the light has come down. */
+.btn--gold {
+  --plate: radial-gradient(120% 150% at 50% -30%, #fff6d6 0%, #efd391 34%, #c79c4f 70%, #8c6629 100%);
+  --edge-top: rgba(255, 252, 236, 0.9);
+  --edge-bottom: rgba(58, 36, 8, 0.6);
+  --engrave: rgba(74, 48, 10, 0.3);
+  --glow: rgba(239, 211, 145, 0.5);
+  color: #23180a;
+  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.5);
+}
+.btn--gold::after {
+  background: radial-gradient(95% 130% at 50% -35%, rgba(255, 255, 244, 0.95), rgba(255, 236, 180, 0.5) 42%, rgba(255, 226, 150, 0) 76%);
+  transform: translateY(-35%);
+}
+
+.btn--sm { --h: 42px; --cut: 8px; padding: 0 1.4em; font-size: 0.8125rem; }
+
+/* ---------- Source tag: says whether a picture is film or the running game ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(232, 223, 210, 0.72);
+}
+.tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--tag-mark, var(--halo));
+}
+.tag--engine { --tag-mark: var(--ember); }
 
 /* ---------- Footer ---------- */
 

@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Corvus: who you are. The first thing you meet at the bottom of the fall.
+   A tall in-engine portrait; the name reaches across onto the picture.
+   ========================================================================== */
+
+.corvus { position: relative; padding: var(--section) var(--gutter); }
+.corvus__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: var(--max);
+  margin: 0 auto;
+}
+.corvus__text { position: relative; z-index: 2; }
+.corvus__kicker {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-xs);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--halo);
+}
+.corvus__name {
+  width: max-content;
+  margin-top: 0.75rem;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3.25rem, 9.4vw, 9rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* cold light from behind him, the way the capture is lit */
+  filter: drop-shadow(0 0 0.35em rgba(150, 170, 215, 0.22)) drop-shadow(0 0.03em 0.05em rgba(10, 8, 7, 0.8));
+}
+.corvus__name .mask { padding-block: 0.12em; margin-block: -0.12em; }
+.corvus__line {
+  max-width: 25rem;
+  margin-top: clamp(1.25rem, 2.4vw, 2rem);
+  font-size: clamp(1.125rem, 1.6vw, 1.4375rem);
+  line-height: 1.5;
+  color: var(--bone-dim);
+  text-wrap: pretty;
+}
+
+.corvus__figure { position: relative; }
+.corvus__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--stone);
+}
+.corvus__img { position: absolute; inset: -5% 0; display: block; }
+.corvus__img img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 38%; }
+/* Edge falloff, plus a gold tick at each corner of the frame. */
+.corvus__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  --tick: rgba(217, 180, 106, 0.8);
+  --len: clamp(16px, 2vw, 28px);
+  --in: clamp(10px, 1.2vw, 18px);
+  background:
+    linear-gradient(var(--tick), var(--tick)) var(--in) var(--in) / var(--len) 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) var(--in) var(--in) / 1px var(--len) no-repeat,
+    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) var(--in) / var(--len) 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) var(--in) / 1px var(--len) no-repeat,
+    linear-gradient(var(--tick), var(--tick)) var(--in) calc(100% - var(--in)) / var(--len) 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) var(--in) calc(100% - var(--in)) / 1px var(--len) no-repeat,
+    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) calc(100% - var(--in)) / var(--len) 1px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) calc(100% - var(--in)) calc(100% - var(--in)) / 1px var(--len) no-repeat,
+    linear-gradient(to top, rgba(10, 8, 7, 0.6) 0%, rgba(10, 8, 7, 0) 30%);
+  box-shadow: inset 0 0 140px rgba(10, 8, 7, 0.55);
+}
+.corvus__tag { margin-top: 1rem; }
+
+@media (max-width: 899px) {
+  .corvus__inner { grid-template-columns: 1fr; gap: 0; }
+  .corvus__figure { order: -1; }
+  .corvus__frame { aspect-ratio: 4 / 4.6; margin-inline: calc(var(--gutter) * -1); }
+  .corvus__text { margin-top: 1.75rem; }
+  .corvus__name { font-size: clamp(3.25rem, 17vw, 6rem); }
+  .corvus__tag { position: absolute; left: 0.25rem; bottom: 1.6rem; z-index: 2; margin: 0; }
+}

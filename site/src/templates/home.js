@@ -1,9 +1,16 @@
 import { esc, ext, picture, head, icons, footer } from './partials.js';
 
-const FULL_BLEED = '(max-aspect-ratio: 1734/1000) 174vh, 100vw';
+// Full-bleed stills are drawn a little larger than the frame (parallax travel, the Descent's slow pull-back),
+// so ask for enough pixels to cover that: 1.10 x the frame height x the 1.734 picture ratio.
+const FULL_BLEED = '(max-aspect-ratio: 1907/1000) 191vh, 108vw';
+
+// The hero film's frames are 16:9 and cover the first screen exactly.
+const HERO_SIZES = '(max-aspect-ratio: 16/9) 178vh, 100vw';
+
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
 export default function home(content, images) {
-  const { site, wishlist, hero, nav, descent, harrowing, world, below, trailer, join } = content;
+  const { site, wishlist, hero, nav, descent, corvus, harrowing, world, below, trailer, join } = content;
   // Until there is a real Steam page, the Steam button becomes the email sign-up button.
   const wish = (cls = '') => wishlist.url
     ? `<a class="btn btn--ember ${cls}" href="${esc(wishlist.url)}"${ext(wishlist.url)}>${esc(wishlist.label)}</a>`
@@ -12,8 +19,8 @@ export default function home(content, images) {
   const links = [
     ['descent', nav.descent],
     ['below', nav.below],
-    ['harrowing', nav.harrowing],
     ['world', nav.world],
+    ['harrowing', nav.harrowing],
     ['trailer', nav.trailer],
     ['join', nav.join],
   ].map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join('');
@@ -26,11 +33,12 @@ export default function home(content, images) {
     { cls: 'shot--wide', sizes: '100vw' },
     { cls: 'shot--angel', sizes: '(min-width: 900px) 70vw, 140vw' },
     { cls: 'shot--legionary', sizes: '(min-width: 900px) 72vw, 175vw' },
+    { cls: 'shot--shrine', sizes: '(min-width: 900px) 84vw, 100vw' },
   ];
   const shots = world.shots.map((s, i) => {
     const l = shotLayout[i] || shotLayout[0];
     return `
-      <figure class="shot ${l.cls}" data-reveal>
+      <figure class="shot ${l.cls}" data-reveal${s.focus ? ` style="--focus: ${esc(s.focus)}"` : ''}>
         <button class="shot__frame" type="button" data-lightbox-open="${i}" aria-label="${esc(world.viewLarger)}: ${esc(s.caption)}">
           <span class="shot__img" data-parallax>${picture(images, s.image, { alt: s.alt, sizes: l.sizes })}</span>
           <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
@@ -75,8 +83,8 @@ export default function home(content, images) {
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__media">
-        ${picture(images, 'hero-poster', { alt: '', sizes: '(max-aspect-ratio: 16/9) 178vh, 100vw', priority: true, cls: 'hero__poster' })}
-        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video data-base="/media/hero"></video>
+        ${picture(images, 'hero-poster', { alt: '', sizes: HERO_SIZES, priority: true, cls: 'hero__poster', reduced: 'hero-end' })}
+        <video class="hero__video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video data-base="/media/rift"></video>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__dark" aria-hidden="true"></div>
@@ -90,8 +98,13 @@ export default function home(content, images) {
           <span class="wordmark__sub intro" aria-hidden="true">${esc(hero.subtitle)}</span>
         </h1>
         <p class="hero__tagline"><span class="mask"><span class="mask__in intro">${esc(hero.tagline)}</span></span></p>
-        <div class="hero__cta intro">${wish()}</div>
+        <div class="hero__cta intro">
+          ${wish()}
+          <a class="btn btn--iron" href="#descent">${esc(hero.begin)}</a>
+        </div>
       </div>
+
+      <p class="tag hero__tag intro">${esc(hero.tagCinematic)}</p>
 
       <div class="hero__controls intro">
         <button class="ctrl" type="button" aria-pressed="false" data-video-toggle
@@ -119,25 +132,28 @@ export default function home(content, images) {
       </div>
     </section>
 
+    <section class="corvus" id="corvus" aria-labelledby="corvus-title">
+      <div class="corvus__inner">
+        <div class="corvus__text">
+          <p class="corvus__kicker"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.kicker)}</span></span></p>
+          <h2 class="corvus__name" id="corvus-title"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.name)}</span></span></h2>
+          ${corvus.lines.map((l) => `<p class="corvus__line">${esc(l)}</p>`).join('\n          ')}
+        </div>
+        <figure class="corvus__figure">
+          <div class="corvus__frame" data-unveil>
+            <span class="corvus__img" data-parallax>${picture(images, 'corvus-01', { alt: corvus.alt, sizes: '(min-width: 900px) 100vw, 200vw' })}</span>
+            <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
+          </div>
+          <figcaption class="tag tag--engine corvus__tag">${esc(hero.tagEngine)}</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="below" id="below" aria-labelledby="below-title">
       <header class="section-head">
         <h2 class="section-title" id="below-title"><span class="mask"><span class="mask__in" data-rise>${esc(below.title)}</span></span></h2>
       </header>
       ${foes}
-    </section>
-
-
-    <section class="harrowing" id="harrowing" aria-labelledby="harrowing-title">
-      <header class="section-head">
-        <h2 class="section-title" id="harrowing-title"><span class="mask"><span class="mask__in" data-rise>${esc(harrowing.title)}</span></span></h2>
-      </header>
-      <ul class="pillars">
-        ${harrowing.pillars.map((p) => `<li class="pillar"><h3 class="pillar__name">${esc(p.name)}</h3><p class="pillar__line">${esc(p.line)}</p></li>`).join('\n        ')}
-      </ul>
-      <blockquote class="verse">
-        <p>${esc(harrowing.verse)}</p>
-        <cite>${esc(harrowing.verseSource)}</cite>
-      </blockquote>
     </section>
 
 
@@ -147,6 +163,31 @@ export default function home(content, images) {
         <p class="section-intro">${esc(world.intro)}</p>
       </header>
       <div class="world__grid">${shots}
+      </div>
+    </section>
+
+    <section class="harrowing" id="harrowing" aria-labelledby="harrowing-title" data-harrowing>
+      <div class="harrowing__stage">
+        <div class="harrowing__media">
+          ${picture(images, 'lava-poster', { alt: '', sizes: HERO_SIZES })}
+          <video class="harrowing__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-loop data-base="/media/lava" data-heights="1440,1080,720"></video>
+        </div>
+        <div class="harrowing__shade" aria-hidden="true"></div>
+        <div class="harrowing__light" aria-hidden="true"></div>
+        <h2 class="harrowing__title" id="harrowing-title">${esc(harrowing.title)}</h2>
+        <ol class="deeds">
+          ${harrowing.pillars.map((p, i) => `<li class="deed">
+            <span class="deed__num" aria-hidden="true">${NUMERALS[i] || i + 1}</span>
+            <h3 class="deed__name"><span class="mask"><span class="mask__in">${esc(p.name)}</span></span></h3>
+            <p class="deed__line">${esc(p.line)}</p>
+          </li>`).join('\n          ')}
+        </ol>
+        <blockquote class="verse">
+          <p>${esc(harrowing.verse)}</p>
+          <cite>${esc(harrowing.verseSource)}</cite>
+        </blockquote>
+        <ol class="deeds__ticks" aria-hidden="true">${harrowing.pillars.map(() => '<li></li>').join('')}</ol>
+        <p class="tag tag--engine harrowing__tag">${esc(hero.tagEngine)}</p>
       </div>
     </section>
 
@@ -175,7 +216,7 @@ export default function home(content, images) {
           <div class="signup__row">
             <input class="signup__input" id="signup-email" name="email" type="email" inputmode="email"
               autocomplete="email" required placeholder="${esc(join.emailPlaceholder)}" aria-describedby="signup-status">
-            <button class="btn btn--ember signup__submit" type="submit">${esc(join.submit)}</button>
+            <button class="btn btn--gold signup__submit" type="submit">${esc(join.submit)}</button>
           </div>
           <input class="signup__trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="signup__note">${esc(join.note)}</p>
@@ -199,8 +240,7 @@ export default function home(content, images) {
     <button class="lightbox__btn lightbox__next" type="button" data-lightbox-next aria-label="${esc(world.next)}">${icons.next}</button>
   </dialog>
 
-  <canvas class="embers" aria-hidden="true" data-embers></canvas>
-  <div class="grain" aria-hidden="true"></div>`;
+  <canvas class="embers" aria-hidden="true" data-embers></canvas>`;
 
   return {
     head: head(content, {

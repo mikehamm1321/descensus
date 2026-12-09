@@ -5,15 +5,20 @@ export const esc = (s = '') =>
 
 export const ext = (url) => /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '';
 
-/** <picture> with AVIF + WebP srcsets and a JPG fallback, from the image manifest. */
-export function picture(images, slug, { alt = '', sizes = '100vw', loading = 'lazy', priority = false, cls = '' } = {}) {
+/**
+ * <picture> with AVIF + WebP srcsets and a JPG fallback, from the image manifest.
+ * `reduced` names a second image to show instead when the visitor asks for less motion.
+ */
+export function picture(images, slug, { alt = '', sizes = '100vw', loading = 'lazy', priority = false, cls = '', reduced = '' } = {}) {
   const m = images[slug];
   if (!m) return `<!-- missing image: ${slug} (run npm run media) -->`;
-  const set = (fmt) => m.widths.map((w) => `/img/${slug}-${w}.${fmt} ${w}w`).join(', ');
+  const set = (name, fmt) => images[name].widths.map((w) => `/img/${name}-${w}.${fmt} ${w}w`).join(', ');
+  const sources = (name, media = '') => ['avif', 'webp']
+    .map((fmt) => `<source${media} type="image/${fmt}" srcset="${set(name, fmt)}" sizes="${sizes}">`).join('');
   const h = Math.round(m.fallback * m.ratio);
   return `<picture${cls ? ` class="${cls}"` : ''}>` +
-    `<source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">` +
-    `<source type="image/webp" srcset="${set('webp')}" sizes="${sizes}">` +
+    (reduced && images[reduced] ? sources(reduced, ' media="(prefers-reduced-motion: reduce)"') : '') +
+    sources(slug) +
     `<img src="/img/${slug}-${m.fallback}.jpg" width="${m.fallback}" height="${h}" alt="${esc(alt)}" ` +
     `loading="${priority ? 'eager' : loading}" decoding="${priority ? 'sync' : 'async'}"${priority ? ' fetchpriority="high"' : ''}>` +
     `</picture>`;

@@ -1,12 +1,13 @@
 // Behaviour checks: keyboard paths, reduced motion, mobile menu, signup states.
 //   node scripts/check.mjs [baseUrl]
-// The signup endpoint is mocked, so nothing is sent to Formspree/Buttondown.
+// The signup endpoint (/api/subscribe) is mocked, so nothing is sent to the mailing list.
 import { chromium } from 'playwright';
 
 const BASE = process.argv[2] || 'http://localhost:4183';
 const results = [];
 const check = (name, ok, detail = '') => results.push({ ok: !!ok, name, detail });
-const browser = await chromium.launch();
+// CHROMIUM=/path/to/chromium uses a browser other than the one this Playwright version downloads.
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
 // ---------- Keyboard + lightbox (desktop) ----------
 {
@@ -24,17 +25,29 @@ const browser = await chromium.launch();
     const el = document.activeElement;
     return { text: el.textContent.trim(), outline: getComputedStyle(el).outlineStyle, color: getComputedStyle(el).outlineColor };
   });
-  check('next Tab reaches the hero Wishlist button with a visible focus ring', /Wishlist/.test(second.text) && second.outline !== 'none', JSON.stringify(second));
+  check('next Tab reaches the first hero button with a visible focus ring', /Wishlist|release news/i.test(second.text) && second.outline !== 'none', JSON.stringify(second));
+
+  await page.keyboard.press('Tab');
+  const begin = await page.evaluate(() => document.activeElement.getAttribute('href'));
+  check('then the second hero button, which leads into the descent', begin === '#descent', begin);
 
   const navHidden = await page.evaluate(() => getComputedStyle(document.querySelector('[data-nav]')).visibility);
   check('hidden nav is out of the tab order while over the hero', navHidden === 'hidden', navHidden);
 
+  // The opening film plays once (about four seconds) and holds on its last frame.
+  const film = await page.evaluate(() => {
+    const v = document.querySelector('[data-hero-video]');
+    return { loop: v.loop, src: v.currentSrc.split('/').pop(), ended: v.ended };
+  });
+  check('the hero film is the rift, and it does not loop', !film.loop && /^rift-/.test(film.src), JSON.stringify(film));
+
   await page.keyboard.press('Tab');
-  const ctrl = await page.evaluate(() => document.activeElement.getAttribute('aria-label'));
-  check('then the background-video pause control', ctrl === 'Pause background video', ctrl);
+  const ctrl = await page.evaluate(() => ({ label: document.activeElement.getAttribute('aria-label'), pressed: document.activeElement.getAttribute('aria-pressed') }));
+  check('then the film control, labelled for what it will do', /^(Pause|Play) the opening film$/.test(ctrl.label), JSON.stringify(ctrl));
   await page.keyboard.press('Enter');
-  const paused = await page.evaluate(() => ({ paused: document.querySelector('[data-hero-video]').paused, pressed: document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') }));
-  check('Enter pauses the hero video and flips aria-pressed', paused.paused && paused.pressed === 'true', JSON.stringify(paused));
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() => ({ paused: document.querySelector('[data-hero-video]').paused, pressed: document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') }));
+  check('Enter flips the control, and the film follows it', after.pressed !== ctrl.pressed && after.paused === (after.pressed === 'true'), JSON.stringify({ before: ctrl, after }));
 
   // Tab forward to the first gallery image and open it
   let opened = false;
@@ -46,10 +59,10 @@ const browser = await chromium.launch();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
   const lb = await page.evaluate(() => ({ open: document.querySelector('[data-lightbox]').open, cap: document.querySelector('[data-lightbox-caption]').textContent }));
-  check('Enter opens the lightbox on that image', lb.open && lb.cap === 'The Abyss', JSON.stringify(lb));
+  check('Enter opens the lightbox on that image', lb.open && lb.cap === 'Lost Soul', JSON.stringify(lb));
   await page.keyboard.press('ArrowRight');
   const cap2 = await page.evaluate(() => document.querySelector('[data-lightbox-caption]').textContent);
-  check('Arrow Right steps to the next image', cap2 === 'Lost Soul', cap2);
+  check('Arrow Right steps to the next image', cap2 === 'Battle Angel', cap2);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   const back = await page.evaluate(() => ({ open: document.querySelector('[data-lightbox]').open, focus: document.activeElement.getAttribute('data-lightbox-open') }));
@@ -82,15 +95,15 @@ const browser = await chromium.launch();
     cta: getComputedStyle(document.querySelector('.hero__cta')).opacity,
     dark: getComputedStyle(document.querySelector('.hero__dark')).opacity,
     embers: getComputedStyle(document.querySelector('[data-embers]')).display,
-    grain: getComputedStyle(document.querySelector('.grain')).animationName,
+    grain: document.querySelector('.grain'),
     veil: getComputedStyle(document.querySelector('.veil')).display,
     descentHeight: document.querySelector('#descent').offsetHeight,
     line: getComputedStyle(document.querySelector('.descent__line .mask__in')).transform,
   }));
   check('reduced motion: no smooth scroll', !s.lenis && !s.motion, JSON.stringify({ lenis: s.lenis, motion: s.motion }));
-  check('reduced motion: hero video not autoplayed, control offers Play', !s.videoSrc && s.toggle === 'Play background video', `${s.videoSrc} / ${s.toggle}`);
+  check('reduced motion: hero video not autoplayed, control offers Play', !s.videoSrc && s.toggle === 'Play the opening film', `${s.videoSrc} / ${s.toggle}`);
   check('reduced motion: wordmark, button visible at once; no dark intro', s.letters === '1' && s.cta === '1' && s.dark === '0', `${s.letters} ${s.cta} ${s.dark}`);
-  check('reduced motion: embers off, grain still', s.embers === 'none' && s.grain === 'none', `${s.embers} ${s.grain}`);
+  check('reduced motion: embers off, and no grain layer on the page', s.embers === 'none' && s.grain === null, `${s.embers} ${s.grain}`);
   check('reduced motion: no veils, Descent not pinned, lines in place', s.veil === 'none' && s.descentHeight <= 900 && s.line === 'none', `${s.veil} ${s.descentHeight} ${s.line}`);
   await ctx.close();
 }
@@ -100,7 +113,7 @@ const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   const page = await ctx.newPage();
   let mode = 'ok';
-  await page.route('**/formspree.io/**', (route) =>
+  await page.route('**/api/subscribe', (route) =>
     mode === 'ok'
       ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
       : route.fulfill({ status: 422, contentType: 'application/json', body: '{"error":"bad"}' }));

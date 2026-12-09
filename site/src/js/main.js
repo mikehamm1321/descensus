@@ -6,6 +6,8 @@ import Lenis from 'lenis';
 import { initHero } from './hero.js';
 import { initReveals } from './reveals.js';
 import { initEmbers } from './embers.js';
+import { initHarrowing } from './harrowing.js';
+import { initLoops } from './loops.js';
 import { initNav } from './nav.js';
 import { initLightbox } from './lightbox.js';
 import { initTrailer } from './trailer.js';
@@ -56,10 +58,12 @@ initHero({ reduced });
 initNav({ scrollTo, lock });
 initLightbox({ lock });
 initTrailer({ reduced });
+initLoops({ reduced });
 initSignup();
 
 if (!reduced) {
   initReveals();
+  initHarrowing();
   const canvas = document.querySelector('[data-embers]');
   if (canvas) initEmbers(canvas);
 }

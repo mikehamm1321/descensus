@@ -10,20 +10,24 @@ export function initHero({ reduced }) {
   const sound = document.querySelector('[data-sound]');
   if (!hero || !video) return;
 
-  const height = () => {
-    if (isMobile()) return 1080;
-    const cover = Math.max(innerWidth, innerHeight * (16 / 9)) * Math.min(devicePixelRatio || 1, 2);
-    return cover > 2200 ? 1440 : 1080;
-  };
+  // The opening film is a 1080p master; phones get the 720p cut.
+  const height = () => (isMobile() ? 720 : 1080);
 
-  // Autoplay only when motion is welcome and data isn't being saved.
+  // The film plays once and holds on its last frame: He has reached the edge and waits there.
+  // It starts only when motion is welcome and data isn't being saved.
   let userPaused = reduced || saveData();
   let inView = true;
+  let ended = false;
   const setPausedUI = (paused) => {
     toggle.setAttribute('aria-pressed', String(paused));
     toggle.setAttribute('aria-label', paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
   };
   setPausedUI(userPaused);
+
+  video.addEventListener('ended', () => {
+    ended = true;
+    setPausedUI(true);
+  });
 
   if (!userPaused) {
     afterLoad(() => {
@@ -33,7 +37,9 @@ export function initHero({ reduced }) {
   }
 
   toggle.addEventListener('click', () => {
-    userPaused = !userPaused;
+    // After the film has finished, the button plays it again from the top.
+    userPaused = ended ? false : !userPaused;
+    ended = false;
     setPausedUI(userPaused);
     if (userPaused) video.pause();
     else {
@@ -42,10 +48,10 @@ export function initHero({ reduced }) {
     }
   });
 
-  // Don't burn battery decoding a loop nobody can see.
+  // Don't decode a film nobody can see; pick it up where it stopped when the hero returns.
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    if (!video.dataset.loaded || userPaused) return;
+    if (!video.dataset.loaded || userPaused || ended) return;
     if (inView) play(video);
     else video.pause();
   }).observe(hero);
@@ -75,7 +81,7 @@ export function initHero({ reduced }) {
       scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
     })
       .to('.hero__content', { yPercent: -18, opacity: 0, ease: 'none' }, 0)
-      .to('.hero__media', { yPercent: 14, scale: 1.04, ease: 'none' }, 0);
+      .to('.hero__media', { yPercent: 14, ease: 'none' }, 0);
   }
 }
 
@@ -83,7 +89,7 @@ function intro({ reduced }) {
   root.classList.add('intro-on');
   const letters = gsap.utils.toArray('.wordmark__l');
   const lintels = gsap.utils.toArray('.lintel');
-  const rest = ['.wordmark__sub', '.hero__tagline .mask__in', '.hero__cta', '.hero__controls'];
+  const rest = ['.wordmark__sub', '.hero__tagline .mask__in', '.hero__cta', '.hero__controls', '.hero__tag'];
 
   // Late script (slow connection) or reduced motion: show everything, no sequence.
   if (reduced || performance.now() > 3200) {
@@ -109,5 +115,5 @@ function intro({ reduced }) {
     .fromTo('.hero__cta',
       { opacity: 1, y: 14, clipPath: 'inset(0% 0% 100% 0%)' },
       { y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power3.out', clearProps: 'clipPath' }, 2.2)
-    .fromTo('.hero__controls', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 2.6);
+    .fromTo(['.hero__controls', '.hero__tag'], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 2.6);
 }

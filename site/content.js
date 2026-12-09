@@ -39,13 +39,18 @@ export default {
     // Set small beneath the carved wordmark.
     subtitle: 'The Harrowing of Hades',
     tagline: 'Follow Christ into the dark. Break the gates of Hades.',
+    // The second hero button: scrolls down into the fall.
+    begin: 'Begin the descent',
+    // Small labels that say where a picture comes from.
+    tagCinematic: 'Cinematic',
+    tagEngine: 'In-engine',
     // Optional looping ambience for the sound toggle, e.g. '/media/ambience.mp3'.
     // The toggle stays hidden while this is empty (the gameplay clips have no audio).
     ambience: '',
     soundOn: 'Turn sound on',
     soundOff: 'Turn sound off',
-    videoPause: 'Pause background video',
-    videoPlay: 'Play background video',
+    videoPause: 'Pause the opening film',
+    videoPlay: 'Play the opening film',
   },
 
   nav: {
@@ -69,6 +74,14 @@ export default {
     ],
   },
 
+  // Who you play. One or two short lines; the picture does the rest.
+  corvus: {
+    kicker: 'You are',
+    name: 'Corvus',
+    lines: ['A legionary of Rome. He was at the cross when the earth opened, and he went in after Him.'],
+    alt: 'Corvus, a Roman legionary in segmented armor and a crested helmet, lit by cold light in a cave.',
+  },
+
   harrowing: {
     title: 'The Harrowing',
     // The four things you do in the game. Each gets a name and one line.
@@ -86,10 +99,12 @@ export default {
   world: {
     title: 'The World',
     intro: 'Ruined temples under a sky of stone, lit only by what is burning.',
+    // focus (optional) is the part of the picture to keep in view when the frame crops it: 'left% top%'.
     shots: [
-      { image: 'abyss', caption: 'The Abyss', alt: 'Corvus on a cliff edge above a burning chasm of roots, with crows circling.' },
-      { image: 'lost-soul', caption: 'Lost Soul', alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight.' },
-      { image: 'corvus-01', caption: 'Corvus', alt: 'Corvus, a Roman legionary in segmented armor and a crested helmet, lit by cold light in a cave.' },
+      { image: 'lost-soul', caption: 'Lost Soul', alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight, facing Corvus.' },
+      { image: 'battle-angel-02', caption: 'Battle Angel', alt: 'A winged angel in silver armor stands between two braziers in a cave, arms crossed over a sword.' },
+      { image: 'corvus-02', caption: 'Corvus', focus: '21% 50%', alt: 'Seen from behind, Corvus walks toward firelight at the mouth of a cave, sword and shield in hand, a shaft of pale light beside him.' },
+      { image: 'battle-angel-01', caption: 'A shrine in the deep', alt: 'Corvus looks at a gilded angel statue on a stepped plinth, ringed with candles, against a wall of cut stone.' },
     ],
     viewLarger: 'View larger',
     closeLightbox: 'Close',
@@ -155,7 +170,7 @@ export default {
 
   press: {
     title: 'Press kit',
-    intro: 'Everything you need to cover Descensus: The Harrowing of Hades. All screenshots and footage are captured in-engine.',
+    intro: 'Everything you need to cover Descensus: The Harrowing of Hades. All screenshots and footage in this kit are captured in-engine.',
     contactEmail: 'descensusthegame@gmail.com',
     contactNote: 'For interviews, preview builds and anything else, write to',
     factsTitle: 'Fact sheet',
@@ -198,7 +213,7 @@ export default {
     footageTitle: 'Footage',
     footage: [
       { label: 'Cavern flythrough, 1080p MP4', file: '/press/descensus-flythrough-1080p.mp4' },
-      { label: 'Hero loop, 1440p MP4', file: '/media/hero-1440.h264.mp4' },
+      { label: 'Lava field loop, 1440p MP4', file: '/media/lava-1440.h264.mp4' },
     ],
     back: 'Back to the site',
   },

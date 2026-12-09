@@ -1,7 +1,10 @@
 @import './base.css';
+@import './sections/corvus.css';
+@import './sections/harrowing.css';
 
 /* ==========================================================================
-   Atmosphere: embers + grain sit over the page, under the nav
+   Atmosphere: embers drift over the page, under the nav.
+   There is no grain or noise layer: it read as a low-quality picture, not as film.
    ========================================================================== */
 
 .embers {
@@ -11,26 +14,6 @@
   height: 100%;
   z-index: 20;
   pointer-events: none;
-}
-
-.grain {
-  position: fixed;
-  inset: -50%;
-  z-index: 21;
-  pointer-events: none;
-  background: url('/img/grain.png') repeat;
-  background-size: 128px 128px;
-  opacity: 0.055;
-  animation: grain 0.9s steps(6) infinite;
-}
-@keyframes grain {
-  0%   { transform: translate(0, 0); }
-  17%  { transform: translate(-3%, 2%); }
-  33%  { transform: translate(2%, -4%); }
-  50%  { transform: translate(-4%, -1%); }
-  67%  { transform: translate(3%, 3%); }
-  83%  { transform: translate(-1%, 4%); }
-  100% { transform: translate(0, 0); }
 }
 
 /* Darkness that parts vertically to reveal an image. Only shown once JS is driving motion. */
@@ -200,16 +183,19 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 50%;
+  /* He stands a little left of centre in the frame; keep Him centred when the sides crop away. */
+  object-position: 47% 50%;
 }
 .hero__video { opacity: 0; transition: opacity 1.4s var(--ease-ui); }
 .hero__video.is-playing { opacity: 1; }
 
+/* The rift walls stay lit around Him; the floor below sinks to black so the inscription reads. */
 .hero__shade {
   background:
-    linear-gradient(to bottom, rgba(10, 8, 7, 0.6) 0%, rgba(10, 8, 7, 0) 20%),
-    linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.86) 16%, rgba(10, 8, 7, 0.35) 46%, rgba(10, 8, 7, 0) 68%),
-    radial-gradient(130% 100% at 58% 42%, rgba(10, 8, 7, 0) 48%, rgba(10, 8, 7, 0.72) 100%);
+    linear-gradient(to bottom, rgba(10, 8, 7, 0.5) 0%, rgba(10, 8, 7, 0) 15%),
+    radial-gradient(62% 30% at 50% 71%, rgba(10, 8, 7, 0.5) 0%, rgba(10, 8, 7, 0) 100%),
+    linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.92) 13%, rgba(10, 8, 7, 0.7) 30%, rgba(10, 8, 7, 0.3) 47%, rgba(10, 8, 7, 0) 60%),
+    radial-gradient(115% 90% at 47% 30%, rgba(10, 8, 7, 0) 40%, rgba(10, 8, 7, 0.66) 100%);
 }
 .hero__dark { background: var(--void); opacity: 0; pointer-events: none; }
 .js:not(.reduced) .hero__dark { opacity: 1; animation: intro-failsafe-out 0.01s 3.5s forwards; }
@@ -226,7 +212,7 @@
 .wordmark {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(2.6rem, 9.4vw, 9rem);
+  font-size: clamp(2.5rem, 7.6vw, 7.5rem);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -236,12 +222,25 @@
   gap: 0.15em;
   height: 1em;
 }
-/* Fire-lit from below: a warm glow pooled under each letter */
+/* Lit from above by the figure at the rim: bright on the upper faces, gold where the light falls off. */
+.wordmark__letters {
+  filter: drop-shadow(0 -0.03em 0.3em rgba(255, 214, 140, 0.26)) drop-shadow(0 0.03em 0.05em rgba(10, 8, 7, 0.75));
+}
 .wordmark__l {
   display: inline-block;
   color: var(--bone);
-  text-shadow: 0 0.05em 0.5em rgba(230, 90, 37, 0.32), 0 0.02em 0.08em rgba(10, 8, 7, 0.6);
   will-change: transform, opacity;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .wordmark__l {
+    background: linear-gradient(to bottom, #fffaf0 6%, var(--bone) 36%, #dcbb80 74%, #a37f47 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .wordmark__l { background: none; -webkit-text-fill-color: currentColor; }
 }
 
 /* Lintel: the gold rules that frame the inscription */
@@ -266,7 +265,8 @@
   line-height: 1.3;
   letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: var(--halo);
+  color: #e6c582;
+  text-shadow: 0 0 0.7em rgba(10, 8, 7, 0.95), 0 0.06em 0.12em rgba(10, 8, 7, 0.85);
 }
 
 .hero__tagline {
@@ -274,10 +274,26 @@
   text-wrap: balance;
   font-style: italic;
   font-size: clamp(1.125rem, 1.7vw, var(--t-m));
+  line-height: 1.4;
   letter-spacing: 0.01em;
-  color: var(--bone-dim);
+  color: var(--bone);
+  text-shadow: 0 0 0.8em rgba(10, 8, 7, 0.9);
 }
-.hero__cta { margin-top: clamp(1.75rem, 3.4vw, 2.75rem); }
+.hero__cta {
+  margin-top: clamp(1.75rem, 3.4vw, 2.75rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 18px;
+}
+
+/* Says what the picture is: the opening is a cinematic, the world below is the game. */
+.hero__tag {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(1.25rem, 3vh, 2rem);
+  height: 44px;
+}
 
 .hero__controls {
   position: absolute;
@@ -309,8 +325,17 @@
 .ctrl[aria-pressed='true'] .ctrl__on { display: block; }
 
 @media (max-width: 640px) {
-  .hero__content { padding-bottom: clamp(5.5rem, 15vh, 8rem); }
-  .hero__controls { left: 50%; right: auto; transform: translateX(-50%); }
+  /* On a tall screen He fills the upper half: the words start below His feet, over a deeper shade. */
+  .hero__content { padding-bottom: clamp(5rem, 12.5vh, 7rem); }
+  .hero__shade {
+    background:
+      linear-gradient(to bottom, rgba(10, 8, 7, 0.5) 0%, rgba(10, 8, 7, 0) 14%),
+      linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.94) 22%, rgba(10, 8, 7, 0.78) 40%, rgba(10, 8, 7, 0.36) 54%, rgba(10, 8, 7, 0) 64%);
+  }
+  .wordmark__sub { margin-top: 0.7rem; font-size: 0.75rem; }
+  .hero__tagline { margin-top: 0.9rem; font-size: 1.0625rem; }
+  .hero__cta { margin-top: 1.35rem; gap: 12px; }
+  .hero__cta .btn { --h: 48px; }
 }
 
 /* ==========================================================================
@@ -377,53 +402,6 @@
 .no-motion .descent__stage { position: relative; min-height: 100svh; }
 
 /* ==========================================================================
-   The Harrowing: what you do down there
-   ========================================================================== */
-
-.harrowing { position: relative; padding: var(--section) var(--gutter) 0; }
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  max-width: var(--max);
-  margin: clamp(3rem, 6vw, 5rem) auto 0;
-  border-top: 1px solid var(--stone);
-}
-.pillar { padding: 2.25rem clamp(1rem, 2vw, 2rem) 0; text-align: center; }
-.pillar + .pillar { border-left: 1px solid var(--stone); }
-.pillar__name {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(1.125rem, 1.6vw, var(--t-m));
-  line-height: 1.25;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.pillar__line { max-width: 22rem; margin: 1rem auto 0; font-size: 1.0625rem; color: var(--bone-dim); text-wrap: pretty; }
-.verse { max-width: 40rem; margin: clamp(4rem, 8vw, 6.5rem) auto 0; text-align: center; }
-.verse p { font-style: italic; font-size: clamp(1.375rem, 2.4vw, var(--t-l)); line-height: 1.35; color: var(--bone); text-wrap: balance; }
-.verse cite {
-  display: block;
-  margin-top: 1rem;
-  font-family: var(--display);
-  font-style: normal;
-  font-size: var(--t-xs);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--halo);
-}
-@media (max-width: 900px) {
-  .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pillar:nth-child(3) { border-left: 0; }
-  .pillar { padding-bottom: 2.25rem; }
-  .pillar:nth-child(n+3) { border-top: 1px solid var(--stone); }
-}
-@media (max-width: 520px) {
-  .pillars { grid-template-columns: 1fr; }
-  .pillar + .pillar { border-left: 0; border-top: 1px solid var(--stone); }
-}
-
-/* ==========================================================================
    Shared section head
    ========================================================================== */
 
@@ -465,7 +443,8 @@
   overflow: hidden;
   cursor: zoom-in;
 }
-.shot__img { position: absolute; inset: -9% 0; display: block; }
+/* 5% of spare picture above and below: all the parallax needs, and no more than the source can cover. */
+.shot__img { position: absolute; inset: -5% 0; display: block; }
 .shot__img img {
   width: 100%;
   height: 100%;
@@ -495,12 +474,17 @@
 
 .shot--angel { grid-column: 1 / span 8; margin-top: clamp(3.5rem, 7vw, 6.5rem); }
 .shot--angel .shot__frame { aspect-ratio: 16 / 10; }
-.shot--angel .shot__img img { object-position: 50% 42%; }
+.shot--angel .shot__img img { object-position: var(--focus, 50% 42%); }
 
 /* top edge sits about 40% down the angel, so the two frames overlap in height */
 .shot--legionary { grid-column: 9 / span 4; margin-top: calc(clamp(3.5rem, 7vw, 6.5rem) + min(13vw, 200px)); }
 .shot--legionary .shot__frame { aspect-ratio: 4 / 5; }
-.shot--legionary .shot__img img { object-position: 49% 30%; }
+.shot--legionary .shot__img img { object-position: var(--focus, 49% 30%); }
+
+/* closes the gallery: full width again, after the off-balance pair */
+.shot--shrine { grid-column: 2 / span 10; margin-top: clamp(3.5rem, 7vw, 6.5rem); }
+.shot--shrine .shot__frame { aspect-ratio: 2.1 / 1; }
+.shot--shrine .shot__img img { object-position: var(--focus, 50% 46%); }
 
 @media (min-width: 1500px) {
   .shot--wide { margin-inline: calc((100vw - var(--max)) / -2 - var(--gutter)); }
@@ -513,6 +497,8 @@
   .shot--angel { margin-top: 3.5rem; }
   .shot--angel .shot__frame { aspect-ratio: 4 / 3; }
   .shot--legionary { width: 78%; margin: 3.5rem 0 0 auto; }
+  .shot--shrine { margin-top: 3.5rem; }
+  .shot--shrine .shot__frame { aspect-ratio: 16 / 10; }
 }
 
 /* ==========================================================================
@@ -531,7 +517,7 @@
   overflow: hidden;
 }
 .foe__media { position: absolute; inset: 0; }
-.foe__img { position: absolute; inset: -8% 0; display: block; }
+.foe__img { position: absolute; inset: -5% 0; display: block; }
 .foe__img img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
 /* The Anathema capture is lit far hotter than every other still; pull it back into the dark. */
 .foe[data-image='anathema'] .foe__img img { filter: brightness(0.8) saturate(0.92) contrast(1.1); }
@@ -652,10 +638,31 @@
    Join the Descent
    ========================================================================== */
 
+/* The end of the page is lit from above, the way the hero is: the light He carried down. */
 .join {
   position: relative;
+  isolation: isolate;
   padding: var(--section) var(--gutter) calc(var(--section) * 0.9);
-  background: radial-gradient(70% 60% at 50% 100%, rgba(182, 37, 30, 0.2), rgba(182, 37, 30, 0) 70%);
+}
+/* The light starts above the section, so it has no edge where the section begins. */
+.join::before {
+  content: '';
+  position: absolute;
+  inset: -22vh 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(34% 58% at 50% 12%, rgba(255, 236, 190, 0.28) 0%, rgba(217, 180, 106, 0.1) 52%, rgba(217, 180, 106, 0) 100%),
+    radial-gradient(80% 46% at 50% 16%, rgba(140, 100, 40, 0.16) 0%, rgba(140, 100, 40, 0) 100%);
+}
+.join .section-title .mask__in {
+  background: linear-gradient(to bottom, #fffaf0 10%, var(--bone) 42%, #dcbb80 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) {
+  .join .section-title .mask__in { background: none; -webkit-text-fill-color: currentColor; }
 }
 .join__inner { max-width: 40rem; margin: 0 auto; text-align: center; }
 .join__body { margin: 1.5rem auto 0; max-width: 32rem; color: var(--bone-dim); }
@@ -673,10 +680,10 @@
   min-width: 0;
   min-height: 52px;
   padding: 0 18px;
-  border: 1px solid #3a3139;
+  border: 1px solid rgba(217, 180, 106, 0.34);
   border-right: 0;
   border-radius: 0;
-  background: rgba(36, 30, 36, 0.55);
+  background: rgba(22, 18, 16, 0.72);
   color: var(--bone);
   font-family: var(--body);
   font-size: var(--t-s);
@@ -684,7 +691,7 @@
   transition: border-color 0.3s var(--ease-ui), background-color 0.3s var(--ease-ui);
 }
 .signup__input::placeholder { color: #6f645f; }
-.signup__input:hover { border-color: #5a4d55; }
+.signup__input:hover { border-color: rgba(217, 180, 106, 0.62); }
 .signup__input:focus-visible { outline: 2px solid var(--halo); outline-offset: 0; border-color: transparent; }
 .signup__input[aria-invalid='true'] { border-color: var(--ember); }
 .signup__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
@@ -696,7 +703,7 @@
 
 @media (max-width: 520px) {
   .signup__row { flex-direction: column; gap: 10px; }
-  .signup__input { border-right: 1px solid #3a3139; }
+  .signup__input { border-right: 1px solid rgba(217, 180, 106, 0.34); }
 }
 
 .join__follow {
@@ -726,7 +733,7 @@
   transition: color 0.3s var(--ease-ui);
 }
 .social svg { width: 22px; height: 22px; color: var(--ash); transition: color 0.3s var(--ease-ui); }
-.social a:hover, .social a:hover svg { color: var(--ember-hot); }
+.social a:hover, .social a:hover svg { color: #f0d595; }
 
 /* ==========================================================================
    Lightbox
@@ -791,7 +798,6 @@
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .grain { animation: none; }
   .embers { display: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

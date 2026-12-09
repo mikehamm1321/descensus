@@ -1,0 +1,223 @@
+/* ==========================================================================
+   The Harrowing: the four deeds, one at a time, over the burning deep.
+   The backdrop is the game running (the lava field loop). Without scripted
+   motion the deeds sit in a plain grid over the still frame.
+   ========================================================================== */
+
+.harrowing { position: relative; }
+.harrowing__stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding: calc(var(--nav-h) + clamp(5rem, 12vh, 8rem)) var(--gutter) clamp(5rem, 12vh, 8rem);
+}
+.harrowing__media { position: absolute; inset: 0; z-index: -3; }
+.harrowing__media img,
+.harrowing__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The capture is exposed for a dark room; lift it a little so the cavern reads behind the type. */
+.harrowing__media img,
+.harrowing__video { filter: brightness(1.3) contrast(1.06) saturate(1.08); }
+.harrowing__video { opacity: 0; transition: opacity 1.4s var(--ease-ui); }
+.harrowing__video.is-playing { opacity: 1; }
+.harrowing__shade,
+.harrowing__light { position: absolute; inset: 0; pointer-events: none; }
+.harrowing__shade {
+  z-index: -2;
+  background:
+    linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 22%, rgba(10, 8, 7, 0) 78%, var(--void) 100%),
+    radial-gradient(70% 46% at 50% 52%, rgba(10, 8, 7, 0.5) 0%, rgba(10, 8, 7, 0) 100%);
+}
+/* Light from above: it arrives with the last deed and fills the frame for the verse. */
+.harrowing__light {
+  z-index: -1;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(38% 95% at 50% -12%, rgba(255, 240, 204, 0.6) 0%, rgba(240, 200, 120, 0.2) 48%, rgba(217, 180, 106, 0) 82%),
+    radial-gradient(95% 70% at 50% 46%, rgba(150, 108, 44, 0.3) 0%, rgba(150, 108, 44, 0) 100%);
+}
+
+.harrowing__title {
+  position: absolute;
+  top: calc(var(--nav-h) + clamp(1.25rem, 4.5vh, 3rem));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+  margin-right: -0.34em;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-xs);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--halo);
+}
+.harrowing__title::before,
+.harrowing__title::after {
+  content: '';
+  width: clamp(2rem, 8vw, 7rem);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo));
+}
+.harrowing__title::after { transform: scaleX(-1); margin-left: -0.34em; }
+.harrowing__tag { position: absolute; left: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); }
+
+.deeds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.75rem, 5vw, 4.5rem) clamp(2rem, 6vw, 6rem);
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.deed__num {
+  display: block;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-s);
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  color: var(--halo);
+}
+.deed__name {
+  margin-top: 0.6rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  /* Lit from below by the fire. A filter, not a text-shadow: the mask that the name rises from would clip a shadow. */
+  filter: drop-shadow(0 0.05em 0.3em rgba(230, 90, 37, 0.42)) drop-shadow(0 0.02em 0.04em rgba(10, 8, 7, 0.8));
+}
+.deed__line {
+  max-width: 26rem;
+  margin: 0.9rem auto 0;
+  font-style: italic;
+  color: var(--bone-dim);
+  text-wrap: pretty;
+  text-shadow: 0 0 0.8em rgba(10, 8, 7, 0.9);
+}
+.deeds__ticks { display: none; }
+
+.verse { max-width: 46rem; margin: clamp(4rem, 8vw, 6.5rem) auto 0; text-align: center; }
+.verse p {
+  font-style: italic;
+  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  line-height: 1.3;
+  color: #fff4d8;
+  text-wrap: balance;
+  text-shadow: 0 0 1.2em rgba(217, 180, 106, 0.45), 0 0.04em 0.1em rgba(10, 8, 7, 0.7);
+}
+.verse cite {
+  display: block;
+  margin-top: 1.4rem;
+  font-family: var(--display);
+  font-style: normal;
+  font-size: var(--t-xs);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--halo);
+}
+
+@media (max-width: 640px) {
+  .deeds { grid-template-columns: 1fr; }
+}
+
+/* ---- Scripted motion: pinned, one deed on stage at a time ---- */
+
+.motion .harrowing { height: 520vh; }
+.motion .harrowing__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  display: block;
+  padding: 0;
+}
+.motion .deeds { display: block; max-width: none; height: 100%; }
+.motion .deed,
+.motion .verse {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+  max-width: none;
+  padding: var(--nav-h) var(--gutter) 0;
+}
+.motion .deed__num {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  font-size: clamp(1rem, 1.5vw, 1.375rem);
+}
+.motion .deed__num::before,
+.motion .deed__num::after {
+  content: '';
+  width: clamp(2.5rem, 7vw, 6rem);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo));
+}
+.motion .deed__num::after { transform: scaleX(-1); margin-left: -0.3em; }
+.motion .deed__name .mask { padding-block: 0.16em; margin-block: -0.16em; }
+.motion .deed__name {
+  max-width: 11em;
+  margin-top: clamp(1rem, 2.2vw, 1.75rem);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 7.4vw, 7.25rem);
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+.motion .deed__line {
+  max-width: 34rem;
+  margin-top: clamp(1.25rem, 2.4vw, 2rem);
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--bone);
+}
+.motion .verse p { max-width: 17em; font-size: clamp(1.875rem, 4.6vw, 4.5rem); line-height: 1.2; }
+
+.motion .deeds__ticks {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  display: grid;
+  gap: 16px;
+  transform: translateY(-50%);
+}
+.deeds__ticks li {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(217, 180, 106, 0.55);
+  transition: background-color 0.5s var(--ease-ui), box-shadow 0.5s var(--ease-ui);
+}
+.deeds__ticks li.is-on { background: var(--halo); box-shadow: 0 0 10px rgba(217, 180, 106, 0.7); }
+@media (max-width: 760px) {
+  .motion .deeds__ticks {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: clamp(1.5rem, 4vh, 2.5rem);
+    grid-auto-flow: column;
+    transform: translateX(-50%);
+  }
+  .harrowing__tag { display: none; }
+}
