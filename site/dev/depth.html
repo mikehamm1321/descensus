@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Depth stills (dev)</title>
+  <style>
+    .dev-ui {
+      position: fixed; z-index: 50; right: 12px; bottom: 12px;
+      display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+      padding: 10px 14px; border: 1px solid rgba(230, 210, 170, 0.25); border-radius: 6px;
+      background: rgba(10, 8, 7, 0.82); color: #e8dcc4; font: 13px/1.3 system-ui, sans-serif;
+    }
+    .dev-ui label { display: flex; gap: 6px; align-items: center; }
+    .dev-ui output { min-width: 2.5em; font-variant-numeric: tabular-nums; }
+    .dev-ui .dev-stat { opacity: 0.7; font-variant-numeric: tabular-nums; }
+    .dev-raw .foe__media::after { display: none; }
+    .dev-tag {
+      position: absolute; z-index: 3; left: 12px; top: 12px; padding: 3px 8px;
+      background: rgba(10, 8, 7, 0.7); color: #e8dcc4; font: 12px/1.3 system-ui, sans-serif; letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <main class="below" id="stills"></main>
+  <div class="dev-ui" role="group" aria-label="Depth controls">
+    <label><input type="checkbox" id="on" checked> Depth</label>
+    <label>Strength <input type="range" id="strength" min="0" max="2.5" step="0.05" value="1"> <output id="sv">1</output></label>
+    <label><input type="checkbox" id="raw"> No grade</label>
+    <span class="dev-stat" id="stat"></span>
+  </div>
+  <script type="module">
+    // Dev-only page (npm run dev, then /dev/depth.html). Not a build input.
+    // ?soft=1 allows software WebGL (headless Chromium has no GPU); the site itself refuses it.
+    import '../src/css/main.css';
+    import images from '../src/generated/images.json';
+    import { picture } from '../src/templates/partials.js';
+    import { initDepth } from '../src/js/depth.js';
+
+    const slugs = ['corvus-01', 'anathema', 'corvus-02', 'abyss', 'battle-angel-01', 'battle-angel-02', 'battle-angel-03', 'lost-soul'];
+    const FULL_BLEED = '(max-aspect-ratio: 16/9) 178vh, 100vw';
+    document.getElementById('stills').innerHTML = slugs.map((slug, i) => `
+      <article class="foe ${i % 2 ? 'foe--right' : 'foe--left'}" data-image="${slug}">
+        <div class="foe__media">
+          <span class="foe__img" data-depth="/img/depth/${slug}.webp">${picture(images, slug, { alt: slug, sizes: FULL_BLEED })}</span>
+        </div>
+        <span class="dev-tag">${slug}</span>
+      </article>`).join('');
+
+    const q = new URLSearchParams(location.search);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const opts = { reduced, allowSoftware: q.has('soft') };
+    let stop = initDepth(document, opts);
+
+    const on = document.getElementById('on');
+    const strength = document.getElementById('strength');
+    const sv = document.getElementById('sv');
+    if (q.has('strength')) strength.value = q.get('strength');
+    const setStrength = () => {
+      sv.value = (+strength.value).toFixed(2);
+      document.querySelectorAll('[data-depth]').forEach((el) => { el.dataset.depthStrength = strength.value; });
+    };
+    setStrength();
+    strength.addEventListener('input', setStrength);
+    on.addEventListener('change', () => {
+      stop();
+      stop = on.checked ? initDepth(document, opts) : () => {};
+    });
+    document.getElementById('raw').addEventListener('change', (e) => document.body.classList.toggle('dev-raw', e.target.checked));
+
+    const stat = document.getElementById('stat');
+    setInterval(() => {
+      const cs = [...document.querySelectorAll('canvas.depth-canvas')];
+      stat.textContent = reduced ? 'reduced motion: stills' : `${cs.length} canvas${cs.length === 1 ? '' : 'es'}` +
+        (cs[0] ? ` · ${cs[0].width}×${cs[0].height}` : '');
+    }, 500);
+  </script>
+</body>
+</html>
