@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dev: the fall sequence</title>
+  <style>
+    :root { color-scheme: dark; --ash: #8c8079; --bone: #e9e2d6; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #050404; color: var(--bone); font: 15px/1.5 system-ui, sans-serif; }
+    .note { min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 0 16px; }
+    .note h1 { font-weight: 500; letter-spacing: .08em; margin: 0 0 .4em; }
+    .note p { color: var(--ash); margin: 0; max-width: 38em; }
+    /* The stage: 500vh of scroll, the canvas pinned (sticky) for all of it. */
+    .fall { position: relative; height: 500vh; }
+    .fall__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+    .fall__pin canvas { display: block; width: 100%; height: 100%; }
+    .tag { position: absolute; right: 16px; bottom: 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(233, 226, 214, .55); }
+    .readout { position: fixed; left: 8px; top: 8px; z-index: 5; margin: 0; padding: 8px 10px; background: rgba(0, 0, 0, .66);
+      font: 11px/1.45 ui-monospace, Menlo, monospace; color: #cfc6b8; white-space: pre; pointer-events: none; border-radius: 3px; }
+    .readout b { color: #fff; font-weight: 600; }
+    .stills { padding: 64px 16px 96px; max-width: 1280px; margin: 0 auto; }
+    .stills h2 { font-weight: 500; letter-spacing: .06em; margin: 0 0 4px; }
+    .stills > p { color: var(--ash); margin: 0 0 28px; }
+    .stills__grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .stills figure { margin: 0; }
+    .stills img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #111; }
+    .stills figcaption { font-size: 13px; color: var(--ash); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <pre class="readout" data-readout>loading…</pre>
+
+  <section class="note">
+    <h1>The fall</h1>
+    <p>Dev page for <code>src/js/sequence.js</code>. Scroll: 500vh scrubs the four clips (edge, fall, chasm, abyss).
+      Add <code>?mode=still</code> to see the reduced-motion / Save-Data version only.</p>
+  </section>
+
+  <section class="fall" data-fall>
+    <div class="fall__pin">
+      <canvas data-seq aria-hidden="true"></canvas>
+      <span class="tag">Cinematic</span>
+    </div>
+  </section>
+
+  <section class="stills" data-stills>
+    <h2>Reduced motion and Save-Data</h2>
+    <p>One still per segment, no sequence download. This is all such a visitor gets.</p>
+    <div class="stills__grid" data-grid></div>
+  </section>
+
+  <section class="note"><p>End of page.</p></section>
+
+  <script type="module">
+    import 'lenis/dist/lenis.css';
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import Lenis from 'lenis';
+    import { createSequence } from '/src/js/sequence.js';
+
+    gsap.registerPlugin(ScrollTrigger);
+    const MANIFEST = '/seq/fall/manifest.json';
+    const params = new URLSearchParams(location.search);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+    const stillsOnly = reduced || saveData || params.get('mode') === 'still';
+    const readout = document.querySelector('[data-readout]');
+
+    // Stills: what reduced motion and Save-Data get. The manifest is tiny; the frames are never requested.
+    fetch(MANIFEST).then((r) => r.json()).then((m) => {
+      const grid = document.querySelector('[data-grid]');
+      for (const s of m.stills) {
+        const fig = document.createElement('figure');
+        const set = (list) => list.map(([w, f]) => `/seq/fall/${f} ${w}w`).join(', ');
+        const jpg = s.sources.jpg;
+        fig.innerHTML = `<picture>
+            <source type="image/avif" srcset="${set(s.sources.avif)}" sizes="(min-width: 900px) 33vw, 100vw">
+            <img src="/seq/fall/${jpg[jpg.length - 1][1]}" srcset="${set(jpg)}" sizes="(min-width: 900px) 33vw, 100vw"
+              width="1920" height="1080" loading="lazy" decoding="async" alt="">
+          </picture><figcaption>${s.segment} · timeline frame ${s.t} · Cinematic</figcaption>`;
+        grid.append(fig);
+      }
+    });
+
+    if (stillsOnly) {
+      document.querySelector('[data-fall]').remove();
+      readout.textContent = `stills only (${reduced ? 'reduced motion' : saveData ? 'Save-Data' : '?mode=still'}): no sequence download`;
+    } else {
+      // Same scroll set-up as main.js: heavy Lenis on desktop, ScrollTrigger fed from it.
+      const lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.9 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+      window.__lenis = lenis;
+
+      const canvas = document.querySelector('[data-seq]');
+      const seq = createSequence(canvas, { manifest: MANIFEST, focus: [0.5, 0.5] });
+      window.__seq = seq;
+      const t0 = performance.now();
+      let readyAt = null;
+      seq.load();
+      seq.ready.then(() => { readyAt = { ms: performance.now() - t0, files: seq.stats.loaded }; })
+        .catch((e) => { readout.textContent = 'sequence failed: ' + e.message; });
+
+      ScrollTrigger.create({
+        trigger: '[data-fall]', start: 'top top', end: 'bottom bottom',
+        onUpdate: (self) => seq.setProgress(self.progress),
+      });
+
+      // Readout, refreshed a few times a second; fps measured from requestAnimationFrame.
+      let frames = 0, last = performance.now(), fps = 0;
+      const tick = (now) => { frames++; if (now - last >= 500) { fps = (frames * 1000) / (now - last); frames = 0; last = now; } requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      setInterval(() => {
+        const s = seq.stats, m = seq.manifest;
+        if (!m) return;
+        const t = seq.progress * (m.length - 1);
+        const seg = [...m.segments].reverse().find((g) => t >= g.start);
+        readout.innerHTML =
+          `progress <b>${seq.progress.toFixed(4)}</b>  timeline ${t.toFixed(1)}/${m.length - 1}  <b>${seg ? seg.name : ''}</b>\n` +
+          `file     <b>${s.frame}</b>/${s.files - 1}  (timeline ${m.frames[s.frame]})\n` +
+          `loaded   <b>${s.loaded}</b>/${s.files}  ${(s.bytes / 1048576).toFixed(2)} MB  decoded ${s.decoded}\n` +
+          `set      ${s.set}  canvas ${canvas.width}x${canvas.height}\n` +
+          `draw     <b>${s.draw.toFixed(2)} ms</b>  decode ${s.decode.toFixed(1)} ms  ${fps.toFixed(0)} fps\n` +
+          `ready    ${readyAt ? `${readyAt.ms.toFixed(0)} ms, after ${readyAt.files} files` : 'not yet'}`;
+      }, 200);
+    }
+  </script>
+</body>
+</html>
