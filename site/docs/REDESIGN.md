@@ -45,12 +45,12 @@ Both helper branches are merged into `claude/site-aaa`; the branch awaits the ow
 
 | Section | What it is | Files |
 |---|---|---|
-| Hero | The Abyss with the burning leaves (in-engine loop, the owner's choice for the top of the page); lit wordmark; two forged buttons; at the foot of the first screen a strip of four facts (genre, platform, engine, release) from `content.js` -> `facts` | `src/js/hero.js`, `media/hero-*` |
+| Hero | The Abyss with the burning leaves (in-engine loop, the owner's choice for the top of the page); lit wordmark; two forged buttons. The picture fills the first screen; there is no strip of facts under it (the owner had it removed) | `src/js/hero.js`, `media/hero-*` |
 | Sound | One ambience loop, off until someone presses a sound button (hero corner, top bar, phone menu); the file is not fetched before that | `src/js/sound.js`, `media/ambience.mp3` |
-| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the legionary follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. The tag changes from Cinematic to In-engine with the picture. Only a coarse pass of the frames loads with the page; the rest starts on the first scroll | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
-| Corvus | The in-engine portrait, full-bleed, with "You are Corvus" as a small line and no title. On a wide screen hairlines run from his gear to its Latin names; on a phone the names are a list under his | `src/css/sections/corvus.css`, `content.js` -> `corvus.gear` |
+| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the centurion follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. The tag changes from Cinematic to In-engine with the picture. Only a coarse pass of the frames loads with the page; the rest starts on the first scroll | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
+| Corvus | The in-engine portrait, full-bleed, pinned. His three lines (the owner's copy) take the stage one at a time while the camera pushes in on his face. No title, no gear labels, no list | `src/js/corvus.js`, `src/css/sections/corvus.css`, `content.js` -> `corvus.lines` |
 | What waits below | Four full-bleed entries, each a picture and one line with no name on screen: Lost Soul, Goat Demon, Anathema (in-engine) and St. Michael (cinematic) | `content.js` -> `below.enemies` |
-| The World | Eight in-engine combat captures in rows of mixed sizes, numbered, with a lightbox | `content.js` -> `world.shots` |
+| The World | Six in-engine captures, pinned: one fills the screen at a time, scrolling dissolves to the next, and each is a slow camera move (on a phone it pans across the picture). A small caption and the source tag at the foot. No boxes, no lightbox | `src/js/world.js`, `src/css/sections/world.css`, `content.js` -> `world.shots` |
 | The Harrowing | The four deeds, one at a time, each over its own picture (Anathema fight, St. Michael, the statue cavern, then the torch-lit passage running in-engine), ending on the verse as the light rises | `src/js/harrowing.js`, `src/css/sections/harrowing.css`, `media/harrowing-*` |
 | Trailer, Join | The trailer is one full-bleed picture that fades into the page above and below it (the storm over Golgotha from the trailer's opening, until the film exists; with a YouTube ID the player opens over it), then the sign-up in gold | `src/js/trailer.js`, `src/js/signup.js` |
 
@@ -74,6 +74,22 @@ Second pass, same day (owner approved the plan after a review of the first build
   its picture, a numeral and its one line; Corvus is his portrait with "You are Corvus" as a small line above
   the words. The names stay in `content.js` for screen readers (visually hidden headings) and the press kit.
   Do not bring the big name titles back.
+
+Third pass, same day (the owner, after walking the preview on his phone):
+
+- **No facts strip.** The genre, platform, engine and release line under the hero is gone; the hero fills the
+  first screen again. The press kit keeps its fact sheet.
+- **The World is a pinned sequence, not a gallery.** He asked for "the cinematic scroll like the last section"
+  in place of "boxes with static photos". Six shots, not eight: each adds three quarters of a screen of
+  scrolling, and two of the eight repeated a neighbour (goat-03, anathema-17; their files stay for the press kit
+  and for a swap in `content.js`). The lightbox went with the boxes: every picture is already full screen.
+  The pinned shots do not use the depth effect (six WebGL canvases on one stage would cost too much); the
+  scripted camera move replaces it.
+- **Corvus speaks in sentences.** The gear list and call-outs ("a laundry list of info") are gone. His copy is
+  the owner's, with punctuation only: play as Corvus, a first-century Roman centurion; overcome the darkness of
+  Hades and the darkness within; face the demons and your inner shadow to redeem yourself and others. "Legionary"
+  became "centurion" wherever the page describes him. Do not bring labels or lists back onto the picture.
+- The small name at the head of a pinned stage (`.pin-title` in `base.css`) is shared by The World and The Harrowing.
 
 **St. Michael** replaced the earlier Battle Angel on the home page (owner's direction, Dec 9). There is no in-engine
 capture of him yet, so both pictures come from the cinematics and are labelled Cinematic:

@@ -16,7 +16,7 @@ export default {
     url: 'https://www.descensusthegame.com',
     year: 2026,
     description:
-      'Descensus: The Harrowing of Hades is a Christian dark fantasy soulslike built in Unreal Engine 5. Follow Christ into Hades as Corvus, a Roman legionary: battle demons, summon angels, liberate souls, and conquer Hell and death.',
+      'Descensus: The Harrowing of Hades is a Christian dark fantasy soulslike built in Unreal Engine 5. Follow Christ into Hades as Corvus, a first-century Roman centurion: battle demons, summon angels, liberate souls, and conquer Hell and death.',
     // Short title for browser tabs and share cards.
     title: 'Descensus: The Harrowing of Hades | A Christian soulslike',
     // Describes the share image for screen readers on social platforms.
@@ -58,14 +58,6 @@ export default {
     videoPlay: 'Play background video',
   },
 
-  // The strip at the foot of the first screen: what the game is, at a glance. Keep each value short.
-  facts: [
-    ['Genre', 'Christian dark fantasy soulslike'],
-    ['Platform', 'PC (Steam)'],
-    ['Engine', 'Unreal Engine 5'],
-    ['Release', 'To be announced'],
-  ],
-
   nav: {
     descent: 'The Descent',
     harrowing: 'The Harrowing',
@@ -80,10 +72,10 @@ export default {
   descent: {
     title: 'The Descent',
     // One line per beat of the fall, in the order the pictures run:
-    // He waits in the rift and dives, the legionary follows, Hades comes into view.
+    // He waits in the rift and dives, the centurion follows, Hades comes into view.
     lines: [
       'Between the cross and the empty tomb, Christ descended into Hades.',
-      'One legionary follows Him down, armed with steel and faith.',
+      'One centurion follows Him down, armed with steel and faith.',
       'Its gates are burning. Its captives wait in chains.',
     ],
     // Where the fall ends: the first picture of the game itself.
@@ -94,22 +86,16 @@ export default {
     },
   },
 
-  // Who you play. One or two short lines; the picture does the rest. There is no title: kicker and name make
-  // the small line above the words ("You are Corvus").
+  // Who you play. The lines take the stage one at a time over his portrait as the page scrolls, so keep each
+  // to a sentence. There is no title and no list: the picture introduces him. name is for screen readers.
   corvus: {
-    kicker: 'You are',
     name: 'Corvus',
-    lines: ['A legionary of Rome. He was at the cross when the earth opened, and he went in after Him.'],
-    alt: 'Corvus, a Roman legionary in plate armor and a crested helmet, lit by cold light in a cave, his shield at his side.',
-    // What he carries. Each label points at a spot on the picture: at is 'left% top%' of the picture itself,
-    // label is where the words sit. wide: true marks gear that a phone's narrow crop cuts off.
-    gearTitle: 'What he carries',
-    gear: [
-      { name: 'Galea', note: 'Crested helm', at: '50.4% 33.5%', label: '66.5% 24%' },
-      { name: 'Lorica', note: 'Plate cuirass', at: '52% 62%', label: '66.5% 43%' },
-      { name: 'Scutum', note: 'Shield', at: '66% 73%', label: '73% 60.5%', wide: true },
-      { name: 'Cingulum', note: 'Lion-buckled belt', at: '48.6% 84%', label: '21.5% 78%', side: 'left' },
+    lines: [
+      'Play as Corvus, a first-century Roman centurion.',
+      'Overcome the darkness of Hades and the darkness within, using the power of prayer and exercising your faith.',
+      'Face demons of the deep and your inner shadow, which was hidden, to redeem yourself and others.',
     ],
+    alt: 'Corvus, a Roman centurion in plate armor and a crested helmet, lit by cold light in a cave, his shield at his side.',
   },
 
   harrowing: {
@@ -143,23 +129,20 @@ export default {
   world: {
     title: 'The World',
     intro: 'Ruined temples under a sky of stone, lit only by what is burning.',
-    // focus (optional) is the part of the picture to keep in view when the frame crops it: 'left% top%'.
+    // One full-screen picture at a time, changed by scrolling, in this order. Each adds about a screen of
+    // scrolling, so six is plenty. caption is the small line at the foot of the picture.
+    // The order runs from cold stone to open fire, so the page gets hotter as it goes down.
+    // focus (optional) is the part of the picture to keep in view when the screen crops it: 'left% top%'.
     // cinematic: true marks a picture that comes from the cinematics, not an in-engine capture.
     // It gets the "Cinematic" label; every other picture gets "In-engine".
     shots: [
-      { image: 'goat-02', caption: 'The burning quarter', alt: 'Corvus and a horned demon in a dark street below a stone hall, a shaft of pale light falling across it and a cliff on fire behind.' },
+      { image: 'goat-02', caption: 'The burning quarter', focus: '56% 50%', alt: 'Corvus and a horned demon in a dark street below a stone hall, a shaft of pale light falling across it and a cliff on fire behind.' },
       { image: 'goat-04', caption: 'Goat demons in the street', focus: '60% 50%', alt: 'Three horned goat demons close in along a paved street while Corvus braces behind his shield beside a brick wall.' },
-      { image: 'goat-03', caption: 'The street of fire', focus: '62% 50%', alt: 'A narrow street lit orange by fire, a shaft of white light falling on Corvus as goat demons come at him from both sides.' },
+      { image: 'goat-01', caption: 'A cold courtyard', focus: '40% 50%', alt: 'Corvus crouches behind his shield in a courtyard of blue stone, a fire burning at the far wall where a goat demon waits.' },
       { image: 'lost-soul-06', caption: 'Before the statue', focus: '38% 50%', alt: 'A towering statue with a spear, lit red by burning carts in a cavern, with two small figures fighting at its feet.' },
       { image: 'anathema-07', caption: 'The rotunda', alt: 'Anathema, small and burning, stands in a round hall of giant statues lit by fire.' },
       { image: 'anathema-16', caption: 'Anathema’s fire', alt: 'A beam of fire tears across a ruined temple floor between broken columns and a fallen statue.' },
-      { image: 'anathema-17', caption: 'Anathema’s hall', alt: 'Corvus, shield up, faces Anathema across a floor of rubble and fallen columns under shafts of smoky light.' },
-      { image: 'goat-01', caption: 'A cold courtyard', focus: '40% 50%', alt: 'Corvus crouches behind his shield in a courtyard of blue stone, a fire burning at the far wall where a goat demon waits.' },
     ],
-    viewLarger: 'View larger',
-    closeLightbox: 'Close',
-    previous: 'Previous image',
-    next: 'Next image',
   },
 
   below: {
@@ -255,7 +238,7 @@ export default {
     ],
     aboutTitle: 'About the game',
     about: [
-      'Descensus: The Harrowing of Hades is a Christian dark fantasy soulslike set in the hours between the cross and the empty tomb, when Christ descended into Hades. Players follow Him as Corvus, a Roman legionary, through the burned ruins of Rome sunk into the underworld.',
+      'Descensus: The Harrowing of Hades is a Christian dark fantasy soulslike set in the hours between the cross and the empty tomb, when Christ descended into Hades. Players follow Him as Corvus, a first-century Roman centurion, through the burned ruins of Rome sunk into the underworld.',
       'Battle demons in deliberate, punishing combat. Summon angels to fight at your side. Liberate the souls held captive in Hades. Then stand with Christ as He conquers Hell and death and breaks its gates for good.',
     ],
     websiteLabel: 'Website',

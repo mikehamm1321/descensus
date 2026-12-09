@@ -32,21 +32,9 @@ export function initReveals() {
     });
   });
 
-  // Gallery: each frame opens as it arrives.
-  gsap.utils.toArray('.shot').forEach((shot) => {
-    const veil = shot.querySelector('.veil');
-    ScrollTrigger.create({ trigger: shot, start: 'top 80%', once: true, onEnter: () => openVeil(veil) });
-  });
-
-  // Corvus: the dark parts, then the hairlines run out to his gear (the CSS draws them on .is-shown).
+  // Corvus: the dark parts as he arrives (his lines are scrubbed by src/js/corvus.js).
   gsap.utils.toArray('[data-corvus]').forEach((section) => {
-    ScrollTrigger.create({
-      trigger: section, start: 'top 62%', once: true,
-      onEnter: () => {
-        openVeil(section.querySelector('.veil'));
-        gsap.delayedCall(1.1, () => section.classList.add('is-shown'));
-      },
-    });
+    ScrollTrigger.create({ trigger: section, start: 'top 62%', once: true, onEnter: () => openVeil(section.querySelector('.veil')) });
   });
 
   // Enemies: the image opens, then its one line comes up. No name on screen: the picture introduces it.

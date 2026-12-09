@@ -53,31 +53,6 @@
     radial-gradient(95% 70% at 50% 46%, rgba(150, 108, 44, 0.3) 0%, rgba(150, 108, 44, 0) 100%);
 }
 
-.harrowing__title {
-  position: absolute;
-  top: calc(var(--nav-h) + clamp(1.25rem, 4.5vh, 3rem));
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.4em;
-  margin-right: -0.34em;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: var(--t-xs);
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--halo);
-}
-.harrowing__title::before,
-.harrowing__title::after {
-  content: '';
-  width: clamp(2rem, 8vw, 7rem);
-  height: 1px;
-  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo));
-}
-.harrowing__title::after { transform: scaleX(-1); margin-left: -0.34em; }
 /* One source tag per picture, stacked in the same corner; the script shows the one that is on stage. */
 .harrowing__tag { position: absolute; left: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); margin: 0; }
 .harrowing__tag:not(:last-child) { display: none; }

@@ -53,8 +53,13 @@ How the page uses them:
   `src/js/fall.js` ties it to the scroll and times the lines from the manifest's segments. To change which line sits
   over which shot, edit `FALL_CUES` in `src/templates/home.js`. With reduced motion, Save-Data or no script the
   section is a storyboard of the stills instead.
-- **Stills** (Corvus, enemies, gallery, the Abyss): `src/js/depth.js`, only where WebGL runs on a real GPU. Open
+- **Stills** (Corvus, enemies, the Abyss): `src/js/depth.js`, only where WebGL runs on a real GPU. Open
   any page with `?soft=1` to force it in a headless or remote browser.
+- **Corvus** and **The World** are pinned like The Harrowing: the section is several screens tall, its stage
+  sticks, and a scrubbed timeline does the rest (`src/js/corvus.js`: his lines one at a time and a push-in;
+  `src/js/world.js`: one full-screen picture per entry in `content.js` -> `world.shots`, with a camera move that
+  pans on tall screens). Each line or picture adds about three quarters of a screen of scrolling. With reduced
+  motion or no script the lines stand together and the pictures run down the page.
 - **The Harrowing**: `media/harrowing-*` through `src/js/loops.js`, which plays a loop only while it is on screen.
 - **Sound**: `media/ambience.mp3` through `src/js/sound.js`, only after someone presses a sound button. It is a
   loop with a quarter second of itself repeated at each end; `content.js` -> `hero.ambienceLoop` says where the

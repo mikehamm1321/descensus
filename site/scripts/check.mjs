@@ -1,4 +1,4 @@
-// Behaviour checks: keyboard paths, reduced motion, mobile menu, signup states.
+// Behaviour checks: keyboard paths, the pinned sections, reduced motion, mobile menu, signup states.
 //   node scripts/check.mjs [baseUrl]
 // The signup endpoint (/api/subscribe) is mocked, so nothing is sent to the mailing list.
 import { chromium } from 'playwright';
@@ -9,7 +9,7 @@ const check = (name, ok, detail = '') => results.push({ ok: !!ok, name, detail }
 // CHROMIUM=/path/to/chromium uses a browser other than the one this Playwright version downloads.
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
-// ---------- Keyboard + lightbox (desktop) ----------
+// ---------- Keyboard and the pinned sections (desktop) ----------
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const requested = [];
@@ -17,18 +17,17 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   await page.goto(BASE + '/', { waitUntil: 'load' });
   await page.waitForTimeout(4200);
 
-  // The first screen: the tagline, the facts strip at its foot, and nothing heavy fetched yet.
+  // The first screen is the picture alone: the tagline, the two buttons, and no strip of facts under it.
   const first = await page.evaluate(() => {
-    const facts = document.querySelector('.facts');
-    const r = facts.getBoundingClientRect();
+    const r = document.querySelector('.hero').getBoundingClientRect();
     return {
       tagline: document.querySelector('.hero__tagline').textContent.trim(),
-      facts: [...facts.querySelectorAll('dt')].map((d) => d.textContent.trim()).join(', '),
-      bottom: Math.round(r.bottom), vh: innerHeight, shown: Number(getComputedStyle(facts).opacity) > 0.9,
+      facts: document.querySelectorAll('.facts, .hero dl').length,
+      top: Math.round(r.top), height: Math.round(r.height), vh: innerHeight,
     };
   });
-  check('first screen: the new tagline, and the four facts sit inside it',
-    /^Follow Christ into the underworld/.test(first.tagline) && first.facts === 'Genre, Platform, Engine, Release' && first.bottom <= first.vh + 1 && first.shown, JSON.stringify(first));
+  check('first screen: the new tagline, the hero fills it, and there is no facts strip',
+    /^Follow Christ into the underworld/.test(first.tagline) && first.facts === 0 && first.top === 0 && first.height === first.vh, JSON.stringify(first));
   // Media carries the build's version, so a changed picture never comes back stale from a browser cache.
   const media = requested.filter((u) => /^\/(img|media|seq)\//.test(u));
   const version = await page.evaluate(() => document.querySelector('meta[name="asset-version"]')?.content);
@@ -85,30 +84,6 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const hush = await page.evaluate(() => document.activeElement.getAttribute('aria-pressed'));
   check('and Enter again turns it off', hush === 'false', hush);
 
-  // Tab forward to the first gallery image and open it
-  let opened = false;
-  for (let i = 0; i < 20 && !opened; i++) {
-    await page.keyboard.press('Tab');
-    opened = await page.evaluate(() => document.activeElement.hasAttribute('data-lightbox-open'));
-  }
-  check('gallery images are reachable by keyboard', opened);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(600);
-  // The lightbox caption carries the picture's name and where it comes from.
-  const caption = () => page.evaluate(() => {
-    const c = document.querySelector('[data-lightbox-caption]');
-    return { open: document.querySelector('[data-lightbox]').open, name: c.querySelector('.shot__name')?.textContent, tag: c.querySelector('.tag')?.textContent };
-  });
-  const lb = await caption();
-  check('Enter opens the lightbox on that image', lb.open && lb.name === 'The burning quarter' && lb.tag === 'In-engine', JSON.stringify(lb));
-  await page.keyboard.press('ArrowRight');
-  const lb2 = await caption();
-  check('Arrow Right steps to the next picture', lb2.name === 'Goat demons in the street' && lb2.tag === 'In-engine', JSON.stringify(lb2));
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
-  const back = await page.evaluate(() => ({ open: document.querySelector('[data-lightbox]').open, focus: document.activeElement.getAttribute('data-lightbox-open') }));
-  check('Escape closes it and returns focus to the image', !back.open && back.focus === '0', JSON.stringify(back));
-
   // Every still says where it comes from: St. Michael is from the cinematics, the rest is the game.
   const origins = await page.evaluate(() => ({
     foes: [...document.querySelectorAll('[data-foe]')].map((f) => `${f.querySelector('.foe__name').textContent.trim()}: ${f.querySelector('.foe__tag').textContent.trim()}`),
@@ -162,14 +137,57 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   check('the Harrowing shows a picture per deed: in-engine, cinematic, in-engine, in-engine',
     deeds.map((d) => `${d.top}:${d.tag}`).join(' ') === '0:In-engine 1:Cinematic 2:In-engine 3:In-engine', JSON.stringify(deeds));
 
-  // Corvus: the gear call-outs point at the picture on a wide screen.
-  await page.evaluate(() => document.querySelector('#corvus').scrollIntoView());
-  await page.waitForTimeout(2600);
-  const gear = await page.evaluate(() => ({
-    shown: document.querySelector('#corvus').classList.contains('is-shown'),
-    labels: [...document.querySelectorAll('.gear-label')].filter((l) => { const r = l.getBoundingClientRect(); return getComputedStyle(l).display !== 'none' && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }).map((l) => l.querySelector('b').textContent),
+  // Shared by the pinned sections: go to a share of a section's pinned travel and let the scrub settle.
+  const travel = async (sel) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top + scrollY, travel: r.height - innerHeight }; }, sel);
+  const goTo = async (box, f) => {
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(box.top + box.travel * f));
+    await page.waitForTimeout(1600);
+  };
+
+  // The World: no boxes. One full-screen picture at a time, changed by scrolling, with its small caption.
+  const wb = await travel('#world');
+  const shotAt = async (f) => {
+    await goTo(wb, f);
+    return page.evaluate(() => {
+      const op = (el) => Number(getComputedStyle(el).opacity) * (getComputedStyle(el).visibility === 'hidden' ? 0 : 1);
+      const shots = [...document.querySelectorAll('[data-shot]')];
+      const on = shots.map(op);
+      const i = on.lastIndexOf(Math.max(...on));
+      const stage = document.querySelector('.world__stage').getBoundingClientRect();
+      const plate = shots[i].querySelector('.world__plate').getBoundingClientRect();
+      return {
+        i, count: shots.length, shown: on.filter((o) => o > 0.9).length,
+        pinned: Math.round(stage.top) === 0 && Math.round(stage.height) === innerHeight,
+        covers: plate.left <= 0.5 && plate.top <= 0.5 && plate.right >= stage.right - 0.5 && plate.bottom >= stage.bottom - 0.5,
+        name: shots[i].querySelector('.world__name').textContent.trim(),
+        tag: shots[i].querySelector('.tag').textContent.trim(),
+        capOn: op(shots[i].querySelector('.world__caption')) > 0.9,
+      };
+    });
+  };
+  const n = await page.evaluate(() => document.querySelectorAll('[data-shot]').length);
+  const seen = [await shotAt(0.5 / n), await shotAt(2.5 / n), await shotAt((n - 0.5) / n)];
+  check('the World is a pinned sequence: one full-screen picture at a time, each with its caption',
+    wb.travel > 2500 && seen.every((x) => x.pinned && x.covers && x.shown === 1 && x.capOn && x.tag === 'In-engine')
+      && seen.map((x) => x.i).join(',') === `0,2,${n - 1}` && seen[0].name === 'The burning quarter',
+    JSON.stringify({ travel: Math.round(wb.travel), seen }));
+  const boxes = await page.evaluate(() => document.querySelectorAll('.shot, [data-lightbox], [data-lightbox-open]').length);
+  check('no boxed gallery or lightbox is left on the page', boxes === 0, String(boxes));
+
+  // Corvus: his lines take the stage one at a time over the portrait; no gear list and no labels on the picture.
+  const cb = await travel('#corvus');
+  const lineAt = async (f) => {
+    await goTo(cb, f);
+    return page.evaluate(() => [...document.querySelectorAll('.corvus__line')].map((l) => Number(getComputedStyle(l).opacity) > 0.9).map((on, i) => (on ? i : '')).join(''));
+  };
+  const said = [await lineAt(0.1), await lineAt(0.45), await lineAt(0.95)];
+  const cor = await page.evaluate(() => ({
+    lines: [...document.querySelectorAll('.corvus__line')].map((l) => l.textContent.trim()),
+    gear: document.querySelectorAll('.gear-label, .gear-mark, .corvus__gear').length,
+    scale: new DOMMatrix(getComputedStyle(document.querySelector('.corvus__plate')).transform).a,
   }));
-  check('Corvus: four gear labels on screen', gear.shown && gear.labels.join(', ') === 'Galea, Lorica, Scutum, Cingulum', JSON.stringify(gear));
+  check('Corvus: three lines, one on stage at a time, the camera pushed in, and no gear list',
+    said.join(' ') === '0 1 2' && cor.lines.length === 3 && /^Play as Corvus/.test(cor.lines[0]) && cor.gear === 0 && cor.scale > 1.08, JSON.stringify({ said, cor }));
   await page.close();
 }
 
@@ -265,11 +283,23 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const overflow = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth, menuRight: document.querySelector('.nav__menu').getBoundingClientRect().right }));
   check('mobile: no horizontal overflow, menu button on screen', overflow.doc <= overflow.vw && overflow.menuRight <= overflow.vw, JSON.stringify(overflow));
   const firstM = await page.evaluate(() => {
-    const f = document.querySelector('.facts').getBoundingClientRect();
     const c = document.querySelector('.hero__cta').getBoundingClientRect();
-    return { factsBottom: Math.round(f.bottom), ctaBottom: Math.round(c.bottom), factsTop: Math.round(f.top), vh: innerHeight };
+    const t = document.querySelector('.hero__controls').getBoundingClientRect();
+    return { ctaBottom: Math.round(c.bottom), controlsTop: Math.round(t.top), controlsBottom: Math.round(t.bottom), vh: innerHeight };
   });
-  check('mobile: buttons and facts both fit on the first screen without touching', firstM.factsBottom <= firstM.vh + 1 && firstM.ctaBottom < firstM.factsTop, JSON.stringify(firstM));
+  check('mobile: the buttons and the controls fit on the first screen without touching', firstM.controlsBottom <= firstM.vh && firstM.ctaBottom < firstM.controlsTop, JSON.stringify(firstM));
+  // A tall screen is narrower than the pictures: in the World the camera pans across each one.
+  const pan = await page.evaluate(async () => {
+    const r = document.querySelector('#world').getBoundingClientRect();
+    const top = r.top + scrollY; const span = r.height - innerHeight;
+    const plate = document.querySelector('[data-shot] .world__plate');
+    const x = () => new DOMMatrix(getComputedStyle(plate).transform).e;
+    window.scrollTo(0, top + span * 0.01); await new Promise((d) => setTimeout(d, 1500)); const a = x();
+    window.scrollTo(0, top + span * 0.12); await new Promise((d) => setTimeout(d, 1500)); const b = x();
+    window.scrollTo(0, 0); await new Promise((d) => setTimeout(d, 300));
+    return { a: Math.round(a), b: Math.round(b), wide: Math.round(plate.offsetWidth), vw: innerWidth };
+  });
+  check('mobile: a World picture is wider than the screen and pans as you scroll', pan.wide > pan.vw * 2 && Math.abs(pan.a - pan.b) > 20, JSON.stringify(pan));
 
   await page.evaluate(() => window.scrollTo(0, innerHeight * 1.3));
   await page.waitForTimeout(900);

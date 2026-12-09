@@ -9,9 +9,10 @@ import { initEmbers } from './embers.js';
 import { initDepth } from './depth.js';
 import { initFall } from './fall.js';
 import { initHarrowing } from './harrowing.js';
+import { initWorld } from './world.js';
+import { initCorvus } from './corvus.js';
 import { initLoops } from './loops.js';
 import { initNav } from './nav.js';
-import { initLightbox } from './lightbox.js';
 import { initTrailer } from './trailer.js';
 import { initSignup } from './signup.js';
 import { initSound } from './sound.js';
@@ -59,7 +60,6 @@ document.addEventListener('click', (e) => {
 
 initHero({ reduced });
 initNav({ scrollTo, lock });
-initLightbox({ lock });
 initTrailer({ reduced });
 initLoops({ reduced });
 initFall({ reduced });
@@ -70,6 +70,8 @@ initDepth(document, { reduced, allowSoftware: new URLSearchParams(location.searc
 
 if (!reduced) {
   initReveals();
+  initCorvus();
+  initWorld();
   initHarrowing();
   const canvas = document.querySelector('[data-embers]');
   if (canvas) initEmbers(canvas);

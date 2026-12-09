@@ -128,6 +128,36 @@ ul, ol { padding: 0; list-style: none; }
     linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo) 42%, rgba(217, 180, 106, 0) 42%, rgba(217, 180, 106, 0) 58%, var(--halo) 58%, rgba(217, 180, 106, 0)) center / 100% 1px no-repeat;
 }
 
+.nowrap { white-space: nowrap; }
+
+/* The name of a pinned section: small, at the head of its stage, between two hairlines. */
+.pin-title {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--nav-h) + clamp(1.25rem, 4.5vh, 3rem));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+  margin-right: -0.34em;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-xs);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--halo);
+}
+.pin-title::before,
+.pin-title::after {
+  content: '';
+  width: clamp(2rem, 8vw, 7rem);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo));
+}
+.pin-title::after { transform: scaleX(-1); margin-left: -0.34em; }
+
 /* Masked line: the inner span rises from behind the edge */
 .mask { display: block; overflow: hidden; padding-block: 0.08em; margin-block: -0.08em; }
 .mask__in { display: block; will-change: transform; }

@@ -26,11 +26,15 @@ Updated Dec 9, 2026. A session updates this before it ends.
   show a stale picture; the Battle Angel is out of the press kit, and the kit's single-screenshot downloads work
   (they were 404 on the live site); a 404 page. Then, on Michael's word ("show, don't tell"): no title cards
   naming enemies or Corvus, only the small copy.
+- Dec 9, third pass (Michael, from his phone): the facts strip under the hero is removed; The World is no longer a
+  boxed gallery but a pinned sequence of six full-screen in-engine pictures that change as you scroll (the
+  lightbox is gone with it); Corvus has Michael's three lines, one on stage at a time over the portrait, and no
+  gear list. The page now says "centurion", not "legionary".
 
 ## Next
 - Michael looks at the preview and says what to change, then the branch merges to `main` (that deploys the site).
-- Open for Michael: approve the new wording (tagline is his; the Corvus line, the enemy lines for Lost Soul and
-  Goat Demon, the gear names, the gallery captions and the facts are drafts in `site/content.js`), the real name of
+- Open for Michael: approve the new wording (the tagline and the Corvus lines are his; the enemy lines for Lost
+  Soul and Goat Demon and the captions in The World are drafts in `site/content.js`), the real name of
   the goat enemy, listen to the ambience and say keep, change or remove, send the logo file at full size (the site
   still typesets the name), and the Steam link and trailer ID when they exist.
 - The restored 4K St. Michael shrine still exists only as the site's optimized files. Michael said to save its PNG

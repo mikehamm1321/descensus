@@ -9,6 +9,9 @@ const HERO_SIZES = '(max-aspect-ratio: 16/9) 178vh, 100vw';
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
+// A hyphenated word ("first-century") stays on one line.
+const nobreak = (html) => html.replace(/[^\s<>]+-[^\s<>]+/g, '<span class="nowrap">$&</span>');
+
 // The fall: which stretch of the film each line is on screen for (segment names from the sequence manifest),
 // and the still that stands in for that stretch when the film can't play.
 const FALL_CUES = [
@@ -22,7 +25,7 @@ export default function home(content, images, { fall, depth = [], v = '' } = {})
   // Marks a still's wrapper for the depth effect when a depth map exists for it (src/js/depth.js).
   const deep = (slug, strength) => depth.includes(slug)
     ? ` data-depth="${asset(`/img/depth/${slug}.webp`)}"${strength ? ` data-depth-strength="${strength}"` : ''}` : '';
-  const { site, wishlist, hero, facts = [], nav, descent, corvus, harrowing, world, below, trailer, join } = content;
+  const { site, wishlist, hero, nav, descent, corvus, harrowing, world, below, trailer, join } = content;
   // Until there is a real Steam page, the Steam button becomes the email sign-up button.
   const wish = (cls = '') => wishlist.url
     ? `<a class="btn btn--ember ${cls}" href="${esc(wishlist.url)}"${ext(wishlist.url)}>${esc(wishlist.label)}</a>`
@@ -69,28 +72,18 @@ export default function home(content, images, { fall, depth = [], v = '' } = {})
     ? `<span class="tag ${cls}">${esc(hero.tagCinematic)}</span>`
     : `<span class="tag tag--engine ${cls}">${esc(hero.tagEngine)}</span>`;
 
-  // The gallery runs in rows: a full-bleed frame, a wide one beside a tall one, the same mirrored, and so on.
-  const shotLayout = [
-    { cls: 'shot--wide', sizes: '100vw' },
-    { cls: 'shot--a', sizes: '(min-width: 900px) 64vw, 100vw' },
-    { cls: 'shot--b', sizes: '(min-width: 900px) 46vw, 110vw' },
-    { cls: 'shot--c', sizes: '(min-width: 900px) 50vw, 110vw' },
-    { cls: 'shot--d', sizes: '(min-width: 900px) 58vw, 100vw' },
-    { cls: 'shot--wide', sizes: '100vw' },
-    { cls: 'shot--e', sizes: '(min-width: 900px) 50vw, 100vw' },
-    { cls: 'shot--f', sizes: '(min-width: 900px) 50vw, 100vw' },
-  ];
-  const shots = world.shots.map((s, i) => {
-    const l = shotLayout[i % shotLayout.length];
-    return `
-      <figure class="shot ${l.cls}" data-reveal${s.focus ? ` style="--focus: ${esc(s.focus)}"` : ''}>
-        <button class="shot__frame" type="button" data-lightbox-open="${i}" aria-label="${esc(world.viewLarger)}: ${esc(s.caption)}">
-          <span class="shot__img" data-parallax${deep(s.image)}>${picture(images, s.image, { alt: s.alt, sizes: l.sizes })}</span>
-          <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
-        </button>
-        <figcaption class="shot__caption"><span class="shot__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="shot__name">${esc(s.caption)}</span>${origin(s, 'shot__tag')}</figcaption>
-      </figure>`;
-  }).join('');
+  // The World: one full-screen picture per shot, each with its small caption and where it comes from.
+  // data-focus is the part of the picture the camera keeps to when a tall screen crops the sides.
+  const count = String(world.shots.length).padStart(2, '0');
+  const shots = world.shots.map((s, i) => `
+          <figure class="world__shot" data-shot data-focus="${parseFloat(s.focus) || 50}"${s.focus ? ` style="--focus: ${esc(s.focus)}"` : ''}>
+            <span class="world__plate">${picture(images, s.image, { alt: s.alt, sizes: FULL_BLEED })}</span>
+            <figcaption class="world__caption">
+              <span class="world__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}<i> / ${count}</i></span>
+              <span class="world__name">${esc(s.caption)}</span>
+              ${origin(s, 'world__tag')}
+            </figcaption>
+          </figure>`).join('');
 
   const foes = below.enemies.map((e, i) => `
       <article class="foe ${i % 2 ? 'foe--right' : 'foe--left'}" data-foe data-image="${esc(e.image)}" aria-labelledby="foe-${i}"${e.focus ? ` style="--focus: ${esc(e.focus)}"` : ''}>
@@ -111,14 +104,6 @@ export default function home(content, images, { fall, depth = [], v = '' } = {})
           data-src="${esc(asset(hero.ambience))}" data-loop="${esc(hero.ambienceLoop || '')}" data-label-on="${esc(hero.soundOn)}" data-label-off="${esc(hero.soundOff)}" aria-label="${esc(hero.soundOn)}">
           <span class="ctrl__off">${icons.soundOff}</span><span class="ctrl__on">${icons.soundOn}</span>${text}
         </button>` : '';
-
-  // Corvus's gear: a mark on the picture, a hairline, a label. Coordinates are percentages of the picture.
-  const gear = (corvus.gear || []).map((g, i) => {
-    const [ax, ay] = g.at.split(' ').map(parseFloat);
-    const [lx, ly] = g.label.split(' ').map(parseFloat);
-    const left = g.side === 'left';
-    return { ...g, n: i + 1, ax, ay, lx, ly, left, d: `M${ax} ${ay} L${lx + (left ? 3 : -3)} ${ly} L${lx} ${ly}` };
-  });
 
   const social = join.social.map((s) => `
           <li><a href="${esc(s.url)}"${ext(s.url)}>${icons[s.name] || ''}<span>${esc(s.name)}</span></a></li>`).join('');
@@ -144,8 +129,7 @@ export default function home(content, images, { fall, depth = [], v = '' } = {})
   </div>
 
   <main id="main">
-    <div class="first" id="top">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__media">
         ${picture(images, 'hero-poster', { alt: '', sizes: HERO_SIZES, priority: true, cls: 'hero__poster' })}
         <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video data-base="/media/hero"></video>
@@ -178,11 +162,6 @@ export default function home(content, images, { fall, depth = [], v = '' } = {})
         ${sound('ctrl')}
       </div>
     </section>
-${facts.length ? `
-    <dl class="facts intro" aria-label="${esc(site.name)}">
-      ${facts.map(([k, val]) => `<div class="facts__item"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('\n      ')}
-    </dl>` : ''}
-    </div>
 
     <section class="fall" id="descent" aria-labelledby="descent-title" data-fall data-manifest="${asset('/seq/fall/manifest.json')}">
       <div class="fall__stage">
@@ -206,33 +185,22 @@ ${facts.length ? `
       </div>
     </section>
 
-    <section class="corvus" id="corvus" aria-labelledby="corvus-title" data-corvus>
-      <div class="corvus__media">
-        <div class="corvus__plate" data-parallax>
-          <span class="corvus__img"${deep('corvus-01')}>${picture(images, 'corvus-01', { alt: corvus.alt, sizes: '(max-aspect-ratio: 162/100) 191vh, 118vw' })}</span>
+    <section class="corvus" id="corvus" aria-labelledby="corvus-title" data-corvus style="--lines: ${corvus.lines.length}">
+      <div class="corvus__stage">
+        <div class="corvus__media">
+          <div class="corvus__plate">
+            <span class="corvus__img"${deep('corvus-01')}>${picture(images, 'corvus-01', { alt: corvus.alt, sizes: '(max-aspect-ratio: 162/100) 220vh, 136vw' })}</span>
+          </div>
+          <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
         </div>
-        <span class="veil" aria-hidden="true"><span class="veil__top"></span><span class="veil__bottom"></span></span>
-      </div>
-      <div class="corvus__shade" aria-hidden="true"></div>
-      ${gear.length ? `<div class="corvus__callouts" aria-hidden="true">
-        <div class="corvus__plate" data-parallax>
-          <svg class="corvus__lines" viewBox="0 0 100 100" preserveAspectRatio="none">
-            ${gear.map((g) => `<path d="${g.d}" style="--i: ${g.n - 1}"/>`).join('')}
-          </svg>
-          ${gear.map((g) => `<span class="gear-mark${g.wide ? ' gear--wide' : ''}" style="left: ${g.ax}%; top: ${g.ay}%; --i: ${g.n - 1}"><span>${g.n}</span></span>
-          <p class="gear-label${g.left ? ' gear-label--left' : ''}" style="left: ${g.lx}%; top: ${g.ly}%; --i: ${g.n - 1}"><b>${esc(g.name)}</b><i>${esc(g.note)}</i></p>`).join('\n          ')}
+        <div class="corvus__shade" aria-hidden="true"></div>
+        <div class="corvus__text">
+          <h2 class="sr-only" id="corvus-title">${esc(corvus.name)}</h2>
+          <span class="corvus__rule" aria-hidden="true"></span>
+          ${corvus.lines.map((l) => `<p class="corvus__line">${nobreak(esc(l))}</p>`).join('\n          ')}
         </div>
-      </div>` : ''}
-      <div class="corvus__text">
-        <h2 class="sr-only" id="corvus-title">${esc(corvus.name)}</h2>
-        <p class="corvus__kicker"><span class="mask"><span class="mask__in" data-rise>${esc(corvus.kicker)} ${esc(corvus.name)}</span></span></p>
-        ${corvus.lines.map((l) => `<p class="corvus__line">${esc(l)}</p>`).join('\n        ')}
-        ${gear.length ? `<h3 class="sr-only">${esc(corvus.gearTitle)}</h3>
-        <ol class="corvus__gear">
-          ${gear.map((g) => `<li${g.wide ? ' class="gear--wide"' : ''}><span class="corvus__gear-n" aria-hidden="true">${g.n}</span><b>${esc(g.name)}</b> <i>${esc(g.note)}</i></li>`).join('\n          ')}
-        </ol>` : ''}
+        <p class="tag tag--engine corvus__tag">${esc(hero.tagEngine)}</p>
       </div>
-      <p class="tag tag--engine corvus__tag">${esc(hero.tagEngine)}</p>
     </section>
 
     <section class="below" id="below" aria-labelledby="below-title">
@@ -242,13 +210,12 @@ ${facts.length ? `
       ${foes}
     </section>
 
-
-    <section class="world" id="world" aria-labelledby="world-title">
-      <header class="section-head">
-        <h2 class="section-title" id="world-title"><span class="mask"><span class="mask__in" data-rise>${esc(world.title)}</span></span></h2>
-        <p class="section-intro">${esc(world.intro)}</p>
-      </header>
-      <div class="world__grid">${shots}
+    <section class="world" id="world" aria-labelledby="world-title" data-world style="--shots: ${world.shots.length}">
+      <div class="world__stage">
+        <h2 class="pin-title world__title" id="world-title">${esc(world.title)}</h2>
+        <p class="world__intro">${esc(world.intro)}</p>
+        <div class="world__media">${shots}
+        </div>
       </div>
     </section>
 
@@ -264,7 +231,7 @@ ${facts.length ? `
         </div>
         <div class="harrowing__shade" aria-hidden="true"></div>
         <div class="harrowing__light" aria-hidden="true"></div>
-        <h2 class="harrowing__title" id="harrowing-title">${esc(harrowing.title)}</h2>
+        <h2 class="pin-title harrowing__title" id="harrowing-title">${esc(harrowing.title)}</h2>
         <ol class="deeds">
           ${harrowing.pillars.map((p, i) => `<li class="deed">
             <span class="deed__num" aria-hidden="true">${NUMERALS[i] || i + 1}</span>
@@ -323,16 +290,6 @@ ${facts.length ? `
     </section>
   </main>
   ${footer(content)}
-
-  <dialog class="lightbox" aria-label="${esc(world.title)}" data-lightbox>
-    <figure class="lightbox__figure">
-      <div class="lightbox__img" data-lightbox-img></div>
-      <figcaption class="lightbox__caption" data-lightbox-caption></figcaption>
-    </figure>
-    <button class="lightbox__btn lightbox__close" type="button" data-lightbox-close aria-label="${esc(world.closeLightbox)}">${icons.close}</button>
-    <button class="lightbox__btn lightbox__prev" type="button" data-lightbox-prev aria-label="${esc(world.previous)}">${icons.prev}</button>
-    <button class="lightbox__btn lightbox__next" type="button" data-lightbox-next aria-label="${esc(world.next)}">${icons.next}</button>
-  </dialog>
 
   <canvas class="embers" aria-hidden="true" data-embers></canvas>`;
 

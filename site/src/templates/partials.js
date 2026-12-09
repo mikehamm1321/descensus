@@ -82,8 +82,6 @@ export const icons = {
   pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" ${stroke}/></svg>`,
   play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6l9.3-5.8z" ${stroke}/></svg>`,
   close: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" ${stroke}/></svg>`,
-  prev: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" ${stroke}/></svg>`,
-  next: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" ${stroke}/></svg>`,
 };
 
 export function footer(content, { home = '' } = {}) {
