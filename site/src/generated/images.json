@@ -25,45 +25,6 @@
     "height": 2942,
     "ratio": 0.5766
   },
-  "battle-angel-01": {
-    "widths": [
-      640,
-      1024,
-      1600,
-      2560,
-      3840
-    ],
-    "fallback": 1600,
-    "width": 5102,
-    "height": 2942,
-    "ratio": 0.5766
-  },
-  "battle-angel-02": {
-    "widths": [
-      640,
-      1024,
-      1600,
-      2560,
-      3840
-    ],
-    "fallback": 1600,
-    "width": 5102,
-    "height": 2942,
-    "ratio": 0.5766
-  },
-  "battle-angel-03": {
-    "widths": [
-      640,
-      1024,
-      1600,
-      2560,
-      3840
-    ],
-    "fallback": 1600,
-    "width": 5102,
-    "height": 2942,
-    "ratio": 0.5766
-  },
   "corvus-01": {
     "widths": [
       640,
@@ -117,7 +78,8 @@
   "trailer-poster": {
     "widths": [
       960,
-      1600
+      1600,
+      1920
     ],
     "fallback": 1600,
     "width": 1920,
@@ -159,5 +121,148 @@
     "width": 2560,
     "height": 1440,
     "ratio": 0.5625
+  },
+  "anathema-06": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "anathema-07": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "anathema-16": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "anathema-17": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "goat-01": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "goat-02": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "goat-03": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "goat-04": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "goat-08": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "lost-soul-05": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
+  },
+  "lost-soul-06": {
+    "widths": [
+      640,
+      1024,
+      1600,
+      2560,
+      3840
+    ],
+    "fallback": 1600,
+    "width": 5102,
+    "height": 2942,
+    "ratio": 0.5766
   }
 }
