@@ -2,7 +2,8 @@
 // builds the press-kit downloads, and typesets the logo, share image and favicon.
 //
 //   node scripts/build-images.mjs                 (everything)
-//   node scripts/build-images.mjs posters brand   (only some stages)
+//   node scripts/build-images.mjs posters brand   (only some stages: images, posters, press, brand)
+//   SRC=/path/to/masters node scripts/build-images.mjs images
 import { mkdir, readFile, writeFile, copyFile, access, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -16,50 +17,70 @@ const PRESS = path.join(ROOT, 'public/press');
 const FONTS = path.join(ROOT, 'public/fonts');
 const MANIFEST = path.join(ROOT, 'src/generated/images.json');
 
-const WIDTHS = [640, 1024, 1600, 2560];
+// 3840 is for full-bleed frames on high-density screens: a 1440 px wide laptop at 2x asks for 2880 px,
+// and the old 2560 px ceiling was being stretched.
+const WIDTHS = [640, 1024, 1600, 2560, 3840];
 const FALLBACK_WIDTH = 1600;
 
-// slug -> source file in "Descensus Assets"
+// slug -> source file in "Descensus Assets" (the name in Drive first, then the name an older download had)
 const SHOTS = {
-  'abyss': 'Descensus_Screenshot_Abyss(4).png',
-  'anathema': 'Descensus_Screenshot_Anathema(1).png',
-  'battle-angel-01': 'Descensus_Screenshot_Battle_Angel_01.png',
-  'battle-angel-02': 'Descensus_Screenshot_Battle_Angel_02.png',
-  'battle-angel-03': 'Descensus_Screenshot_Battle_Angel_03.png',
-  'corvus-01': 'Descensus_Screenshot_Corvus_Armor_01.png',
-  'corvus-02': 'Descensus_Screenshot_Corvus_Armor_02.png',
-  'lost-soul': 'Descensus_Screenshot_Lost_Soul_01.png',
+  'abyss': ['Descensus_Screenshot_Abyss.png', 'Descensus_Screenshot_Abyss(4).png'],
+  'anathema': ['Descensus_Screenshot_Anathema.png', 'Descensus_Screenshot_Anathema(1).png'],
+  'battle-angel-01': ['Descensus_Screenshot_Battle_Angel_01.png'],
+  'battle-angel-02': ['Descensus_Screenshot_Battle_Angel_02.png'],
+  'battle-angel-03': ['Descensus_Screenshot_Battle_Angel_03.png'],
+  'corvus-01': ['Descensus_Screenshot_Corvus_Armor_01.png'],
+  'corvus-02': ['Descensus_Screenshot_Corvus_Armor_02.png'],
+  'lost-soul': ['Descensus_Screenshot_Lost_Soul_01.png'],
 };
 
+// Dark, smooth frames show compression first. Measured on these captures at 2560 px against the masters:
+// AVIF quality 52 with 4:2:0 colour gave 37 to 40 dB; quality 70 with full-resolution colour gives 42 to 44 dB.
+// The 3840 px files are only fetched by dense screens, where a slightly lower quality is not visible.
+const QUALITY = { avif: 70, avifLarge: 64, webp: 84, jpg: 84 };
+
 const POSTERS = {
-  'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1440, 1920, 2560] },
+  // The hero film's first frame (what the film starts from) and its last (shown when motion is off).
+  'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1440, 1920] },
+  'hero-end': { file: path.join(ROOT, 'scripts/.hero-end.png'), widths: [960, 1440, 1920] },
+  'lava-poster': { file: path.join(ROOT, 'scripts/.lava-poster.png'), widths: [960, 1600, 2560] },
   'trailer-poster': { file: path.join(ROOT, 'scripts/.trailer-poster.png'), widths: [960, 1600] },
 };
 
 const exists = (p) => access(p).then(() => true, () => false);
 
+async function master(slug) {
+  for (const name of SHOTS[slug]) {
+    const file = path.join(SRC, name);
+    if (await exists(file)) return file;
+  }
+  throw new Error(`No master for "${slug}" in ${SRC} (looked for ${SHOTS[slug].join(', ')})`);
+}
+
 async function loadManifest() {
   try { return JSON.parse(await readFile(MANIFEST, 'utf8')); } catch { return {}; }
 }
 
-async function responsive(slug, input, widths, { avif = 52, webp = 74 } = {}) {
+async function responsive(slug, input, widths, q = QUALITY) {
   const meta = await sharp(input).metadata();
   const ratio = meta.height / meta.width;
   const out = [];
   for (const w of widths.filter((w) => w <= meta.width)) {
     const base = sharp(input).resize({ width: w, kernel: 'lanczos3' });
-    await base.clone().avif({ quality: avif, effort: 6, chromaSubsampling: '4:2:0' }).toFile(path.join(IMG, `${slug}-${w}.avif`));
-    await base.clone().webp({ quality: webp, effort: 5 }).toFile(path.join(IMG, `${slug}-${w}.webp`));
+    // The 3840 px encode is most of the run time; one notch less effort there costs a few percent in bytes.
+    const large = w > 2560;
+    await base.clone().avif({ quality: large ? q.avifLarge : q.avif, effort: large ? 4 : 6, chromaSubsampling: '4:4:4' }).toFile(path.join(IMG, `${slug}-${w}.avif`));
+    await base.clone().webp({ quality: q.webp, effort: 5, smartSubsample: true }).toFile(path.join(IMG, `${slug}-${w}.webp`));
     out.push(w);
   }
   const fb = Math.min(FALLBACK_WIDTH, Math.max(...out));
-  await sharp(input).resize({ width: fb }).jpeg({ quality: 78, mozjpeg: true }).toFile(path.join(IMG, `${slug}-${fb}.jpg`));
+  await sharp(input).resize({ width: fb, kernel: 'lanczos3' }).jpeg({ quality: q.jpg, mozjpeg: true, chromaSubsampling: '4:4:4' }).toFile(path.join(IMG, `${slug}-${fb}.jpg`));
   return { widths: out, fallback: fb, width: meta.width, height: meta.height, ratio: +ratio.toFixed(4) };
 }
 
 async function stageImages(manifest) {
-  for (const [slug, file] of Object.entries(SHOTS)) {
-    manifest[slug] = await responsive(slug, path.join(SRC, file), WIDTHS);
+  for (const slug of Object.keys(SHOTS)) {
+    manifest[slug] = await responsive(slug, await master(slug), WIDTHS);
     console.log('img', slug, manifest[slug].widths.join(','));
   }
 }
@@ -68,7 +89,7 @@ async function stagePosters(manifest) {
   for (const [slug, { file, widths }] of Object.entries(POSTERS)) {
     if (!(await exists(file))) { console.warn('skip', slug, '(run build-video.sh first)'); continue; }
     // Dark frames band easily; a touch more quality keeps the gradients smooth.
-    manifest[slug] = await responsive(slug, file, widths, { avif: 56, webp: 78 });
+    manifest[slug] = await responsive(slug, file, widths, { ...QUALITY, avif: 74, webp: 86 });
     console.log('poster', slug, manifest[slug].widths.join(','));
   }
 }
@@ -77,9 +98,9 @@ async function stagePress() {
   const dir = path.join(PRESS, 'screenshots');
   await mkdir(dir, { recursive: true });
   const files = [];
-  for (const [slug, file] of Object.entries(SHOTS)) {
+  for (const slug of Object.keys(SHOTS)) {
     const name = `descensus-${slug}.jpg`;
-    await sharp(path.join(SRC, file)).resize({ width: 3840 }).jpeg({ quality: 88, mozjpeg: true }).toFile(path.join(dir, name));
+    await sharp(await master(slug)).resize({ width: 3840 }).jpeg({ quality: 88, mozjpeg: true }).toFile(path.join(dir, name));
     files.push(name);
   }
   const zip = path.join(PRESS, 'descensus-screenshots.zip');
@@ -150,7 +171,7 @@ async function stageBrand() {
     <rect x="${W / 2 - 120}" y="492" width="240" height="1" fill="#d9b46a" opacity=".8"/>
     <path fill="#cfc4b5" transform="translate(${(W - tag.width) / 2} 552)" d="${tag.d}"/>
   </svg>`;
-  await sharp(path.join(SRC, SHOTS.anathema))
+  await sharp(await master('anathema'))
     .resize(W, H, { fit: 'cover', position: 'attention' })
     .modulate({ brightness: 0.9 })
     .composite([{ input: Buffer.from(ogSvg) }])
@@ -166,12 +187,6 @@ async function stageBrand() {
   await sharp(Buffer.from(favSvg), { density: 72 * 3 }).resize(180, 180).png().toFile(path.join(ROOT, 'public/apple-touch-icon.png'));
   await sharp(Buffer.from(favSvg), { density: 72 }).resize(32, 32).png().toFile(path.join(ROOT, 'public/favicon-32.png'));
 
-  // Film grain tile: plain random noise, tiled at low opacity in CSS.
-  const N = 128;
-  const px = Buffer.alloc(N * N * 2);
-  for (let i = 0; i < N * N; i++) { px[i * 2] = 255; px[i * 2 + 1] = Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 255); }
-  await sharp(px, { raw: { width: N, height: N, channels: 2 } }).png({ compressionLevel: 9 }).toFile(path.join(IMG, 'grain.png'));
-
   // Self-host the exact font files the CSS asks for, so the wordmark face can be preloaded.
   await mkdir(FONTS, { recursive: true });
   const fonts = [
@@ -182,7 +197,7 @@ async function stageBrand() {
     ['spectral', 'spectral-latin-300-italic.woff2'],
   ];
   for (const [pkg, f] of fonts) await copyFile(fontFile(pkg, f), path.join(FONTS, f));
-  console.log('brand: logo, og-image, favicon, grain, fonts');
+  console.log('brand: logo, og-image, favicon, fonts');
 }
 
 const stages = { images: stageImages, posters: stagePosters, press: stagePress, brand: stageBrand };
