@@ -1,10 +1,10 @@
 #!/bin/sh
 # Transcodes the masters into web video.
 #   In-engine captures (Pan_1..4) come from "Descensus Assets"          -> SRC
-#   Cinematic clips from the trailer's opening come from its clips folder -> CINE
+#   Cinematic clips from the trailer come from its clips folder        -> CINE
 # Run from the project root:
 #   sh scripts/build-video.sh                 (everything)
-#   sh scripts/build-video.sh hero harrowing  (only some stages: hero, harrowing, trailer, press)
+#   sh scripts/build-video.sh hero harrowing  (only some stages: hero, harrowing, lightning, trailer, press)
 #   SRC=/path/to/masters CINE=/path/to/clips sh scripts/build-video.sh trailer
 #
 # Quality: the loops are the largest moving pictures on the page, so they get real bitrate.
@@ -17,7 +17,7 @@ CINE="${CINE:-$SRC/trailer-clips}"
 OUT="public/media"
 TMP="$(mktemp -d)"
 mkdir -p "$OUT"
-STAGES="${*:-hero harrowing trailer press}"
+STAGES="${*:-hero harrowing lightning trailer press}"
 want () { case " $STAGES " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
 encode_set () { # $1 master, $2 name, $3 height, $4 av1 crf, $5 vp9 crf, $6 h264 crf, $7 h264 maxrate, $8 svtav1 params (optional)
@@ -78,6 +78,40 @@ if want harrowing; then
   encode_set "$TMP/harrowing-master.mkv" harrowing 720 30 32 23 2500k
   # Poster: the torch in full view, the frame the section is composed around.
   ffmpeg -v error -y -ss 2.6 -i "$TMP/harrowing-master.mkv" -update 1 -frames:v 1 -pix_fmt rgb24 scripts/.harrowing-poster.png
+fi
+
+# ---------------------------------------------------------------------------
+# Corvus, his second line: the lightning scroll. Two shots from the trailer (cinematic), cut as the trailer
+# cuts them: he raises the sword and lightning gathers on the blade (2560x1440), then the bolt lands among
+# the goat demons (1920x1080, enlarged here so both shots sit in one file). 24 fps, every frame as shot.
+# The loop's last half second dissolves back into its first frame, the moment before he raises the sword;
+# the page starts the clip there each time the line comes on stage.
+# The poster is not that first frame but the sword raised with lightning on it: it is the picture that
+# stands in for the clip where video does not play.
+# ---------------------------------------------------------------------------
+if want lightning; then
+  L_CAST_OUT=3.25
+  L_STRIKE_IN=0.17
+  L_STRIKE_OUT=3.6
+  L_SEAM=0.5
+  ffmpeg -v error -y -i "$CINE/cast_minimax_h3_t1.mp4" -i "$CINE/strike_seedance_2_5_t1.mp4" -filter_complex "\
+    [0:v]trim=end=$L_CAST_OUT,setpts=PTS-STARTPTS,fps=24,scale=2560:1440:flags=lanczos,setsar=1,format=yuv420p10le[cast];\
+    [1:v]trim=start=$L_STRIKE_IN:end=$L_STRIKE_OUT,setpts=PTS-STARTPTS,fps=24,scale=2560:1440:flags=lanczos,setsar=1,format=yuv420p10le[strike];\
+    [cast][strike]concat=n=2:v=1:a=0[v]" \
+    -map "[v]" -an -c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p10le "$TMP/lightning-cut.mkv"
+  L_LEN=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TMP/lightning-cut.mkv")
+  L_OFFSET=$(echo "$L_LEN - $L_SEAM - $L_SEAM" | bc -l)
+  ffmpeg -v error -y -i "$TMP/lightning-cut.mkv" -filter_complex "\
+    [0:v]split[a][b];\
+    [a]trim=start=$L_SEAM,setpts=PTS-STARTPTS[main];\
+    [b]trim=end=$L_SEAM,setpts=PTS-STARTPTS[head];\
+    [main][head]xfade=transition=fade:duration=$L_SEAM:offset=$L_OFFSET,format=yuv420p10le[v]" \
+    -map "[v]" -an -c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p10le "$TMP/lightning-master.mkv"
+
+  encode_set "$TMP/lightning-master.mkv" lightning 1440 26 28 21 9M
+  encode_set "$TMP/lightning-master.mkv" lightning 1080 28 30 21 6M
+  encode_set "$TMP/lightning-master.mkv" lightning 720 30 32 22 3M
+  ffmpeg -v error -y -ss 2.25 -i "$CINE/cast_minimax_h3_t1.mp4" -update 1 -frames:v 1 -pix_fmt rgb24 scripts/.lightning-poster.png
 fi
 
 # ---------------------------------------------------------------------------

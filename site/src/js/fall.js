@@ -45,11 +45,9 @@ export function initFall({ reduced }) {
       .to(mark, { backgroundColor: '#e65a25', boxShadow: '0 0 12px rgba(230, 90, 37, 0.7)', duration: 0.04 }, FILM);
   }
 
-  // Arrival: the film gives way to the game. The tag changes with the picture.
+  // Arrival: the film gives way to the game.
   const place = section.querySelector('.fall__place .mask__in');
   tl.to(section.querySelector('.fall__arrival'), { opacity: 1, duration: 0.07, ease: 'power1.inOut' }, FILM - 0.02)
-    .to(section.querySelector('.fall__tag--cine'), { opacity: 0, duration: 0.02 }, FILM + 0.015)
-    .to(section.querySelector('.fall__tag--engine'), { opacity: 1, duration: 0.02 }, FILM + 0.035)
     .fromTo(section.querySelector('.fall__kicker'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.025, ease: 'power2.out' }, FILM + 0.045)
     .fromTo(place, { yPercent: 112 }, { yPercent: 0, duration: 0.04, ease: 'power3.out' }, FILM + 0.055)
     .to({}, { duration: 0.07 });   // hold on the Abyss before the page moves on
@@ -70,7 +68,7 @@ export function initFall({ reduced }) {
       // No usable frames (old browser, offline): put the storyboard back.
       tl.scrollTrigger.kill();
       tl.kill();
-      gsap.set(section.querySelectorAll('.mask__in, .fall__arrival, .fall__tag, .fall__kicker, .fall__gauge-mark'), { clearProps: 'all' });
+      gsap.set(section.querySelectorAll('.mask__in, .fall__arrival, .fall__kicker, .fall__gauge-mark'), { clearProps: 'all' });
       section.classList.remove('fall--live');
       ScrollTrigger.refresh();
     },

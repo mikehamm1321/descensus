@@ -41,9 +41,6 @@ export default {
     tagline: 'Follow Christ into the underworld, breaking through the gates of Hades',
     // The second hero button: scrolls down into the fall.
     begin: 'Begin the descent',
-    // Small labels that say where a picture comes from.
-    tagCinematic: 'Cinematic',
-    tagEngine: 'In-engine',
     // Looping ambience for the sound buttons (hero corner, top bar, menu). It never starts by itself.
     // Empty this line to hide the sound buttons.
     ambience: '/media/ambience.mp3',
@@ -86,23 +83,38 @@ export default {
     },
   },
 
-  // Who you play. The lines take the stage one at a time over his portrait as the page scrolls, so keep each
-  // to a sentence. There is no title and no list: the picture introduces him. name is for screen readers.
+  // Who you play. One scene per line: the stage is held while scrolling changes the picture and the words,
+  // so keep each line to a sentence. There is no title and no list. name is for screen readers.
+  //   image   a still. The first scene is his portrait, and the camera pushes in on his face.
+  //   video   a clip from public/media in place of a still; poster is the picture that stands in for it.
+  //   place   where the line stands on a wide screen: 'left', 'right' or 'foot' (the picture's free side).
+  //           On a phone every line sits at the foot.
   corvus: {
     name: 'Corvus',
-    lines: [
-      'Play as Corvus, a first-century Roman centurion.',
-      'Overcome the darkness of Hades and the darkness within, using the power of prayer and exercising your faith.',
-      'Face demons of the deep and your inner shadow, which was hidden, to redeem yourself and others.',
+    scenes: [
+      {
+        line: 'Play as Corvus, a first-century Roman centurion.',
+        image: 'corvus-01', place: 'left',
+        alt: 'Corvus, a Roman centurion in plate armor and a crested helmet, lit by cold light in a cave, his shield at his side.',
+      },
+      {
+        line: 'Overcome the darkness of Hades and the darkness within, using the power of prayer and exercising your faith.',
+        video: 'lightning', poster: 'lightning-poster', place: 'foot',
+        alt: 'Seen from behind, Corvus raises his sword into a shaft of pale light as lightning gathers on the blade, goat demons crouching around him.',
+      },
+      {
+        line: 'Face demons of the deep and your inner shadow, which was hidden, to redeem yourself and others.',
+        image: 'lost-soul', place: 'right',
+        alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight, facing Corvus.',
+      },
     ],
-    alt: 'Corvus, a Roman centurion in plate armor and a crested helmet, lit by cold light in a cave, his shield at his side.',
   },
 
   harrowing: {
     title: 'The Harrowing',
-    // The four things you do in the game. Each gets a name and one line.
-    // image is the picture behind each one (cinematic: true for a still from the cinematics, focus as in
-    // world.shots). The last has none: it plays over the torch-lit passage, the game running.
+    // The four things you do in the game, straight after Corvus. Each gets a name and one line.
+    // image is the picture behind each one (focus as in world.shots). The last has none: it plays over the
+    // torch-lit passage, the game running.
     pillars: [
       {
         name: 'Battle demons', line: 'Meet the fallen blade to blade. Learn every one of them, then break them.',
@@ -111,7 +123,7 @@ export default {
       },
       {
         name: 'Summon angels', line: 'Call down the hosts of Heaven. They answer those who keep the faith.',
-        image: 'st-michael', cinematic: true, focus: '50% 30%',
+        image: 'st-michael', focus: '50% 30%',
         alt: 'St. Michael the archangel in close-up: a gold breastplate with a lion on the chest, a red cape, white wings and a ring of light behind his head, his sword held upright.',
       },
       {
@@ -121,28 +133,7 @@ export default {
       },
       { name: 'Conquer Hell and death', line: 'Walk with Christ to the throne of Death and tear its kingdom down.' },
     ],
-    verse: 'O death, where is thy sting? O grave, where is thy victory?',
-    verseSource: '1 Corinthians 15:55',
     imageAlt: 'Seen from behind, Corvus walks toward firelight at the mouth of a cave, a shaft of pale light falling beside him.',
-  },
-
-  world: {
-    title: 'The World',
-    intro: 'Ruined temples under a sky of stone, lit only by what is burning.',
-    // One full-screen picture at a time, changed by scrolling, in this order. Each adds about a screen of
-    // scrolling, so six is plenty. caption is the small line at the foot of the picture.
-    // The order runs from cold stone to open fire, so the page gets hotter as it goes down.
-    // focus (optional) is the part of the picture to keep in view when the screen crops it: 'left% top%'.
-    // cinematic: true marks a picture that comes from the cinematics, not an in-engine capture.
-    // It gets the "Cinematic" label; every other picture gets "In-engine".
-    shots: [
-      { image: 'goat-02', caption: 'The burning quarter', focus: '56% 50%', alt: 'Corvus and a horned demon in a dark street below a stone hall, a shaft of pale light falling across it and a cliff on fire behind.' },
-      { image: 'goat-04', caption: 'Goat demons in the street', focus: '60% 50%', alt: 'Three horned goat demons close in along a paved street while Corvus braces behind his shield beside a brick wall.' },
-      { image: 'goat-01', caption: 'A cold courtyard', focus: '40% 50%', alt: 'Corvus crouches behind his shield in a courtyard of blue stone, a fire burning at the far wall where a goat demon waits.' },
-      { image: 'lost-soul-06', caption: 'Before the statue', focus: '38% 50%', alt: 'A towering statue with a spear, lit red by burning carts in a cavern, with two small figures fighting at its feet.' },
-      { image: 'anathema-07', caption: 'The rotunda', alt: 'Anathema, small and burning, stands in a round hall of giant statues lit by fire.' },
-      { image: 'anathema-16', caption: 'Anathema’s fire', alt: 'A beam of fire tears across a ruined temple floor between broken columns and a fallen statue.' },
-    ],
   },
 
   below: {
@@ -150,14 +141,9 @@ export default {
     // Show, don't tell: the page prints no name over an enemy, only its line. name is read by screen readers
     // and labels the section. focus (optional) is the part of the picture to keep in view on a narrow screen:
     // 'left% top%'.
+    // then (optional) is a second picture with no words: the screen holds on the enemy, and as you scroll on
+    // the second picture takes its place.
     enemies: [
-      {
-        name: 'Lost Soul',
-        line: 'Kept too long below. It no longer remembers the light.',
-        image: 'lost-soul',
-        focus: '44% 50%',
-        alt: 'A hooded figure with glowing eyes stands before a towering Roman statue in red firelight, facing Corvus.',
-      },
       {
         name: 'Goat Demon',
         line: 'Horns, hooves and burning eyes. They hunt the streets in packs.',
@@ -170,16 +156,43 @@ export default {
         line: 'Cast down from Heaven. It kept the wings.',
         image: 'anathema',
         alt: 'A winged demon with a burning core waits among fallen Corinthian columns in a ruined Roman temple.',
+        then: {
+          image: 'anathema-16',
+          focus: '58% 50%',
+          alt: 'A beam of fire tears across a ruined temple floor between broken columns and a fallen statue.',
+        },
       },
       {
         name: 'St. Michael',
         line: "Not everything below is fallen. The captain of Heaven's host stands in the deep.",
         image: 'st-michael-shrine',
-        // From the cinematics, so it carries the "Cinematic" label (see world.shots above).
-        cinematic: true,
         alt: 'St. Michael, a winged archangel in gold armor and a red cape, raises his sword into a shaft of light above a ring of candles while Corvus looks up at him.',
       },
     ],
+  },
+
+  world: {
+    title: 'The World',
+    intro: 'Ruined temples under a sky of stone, lit only by what is burning.',
+    // One full-screen picture at a time, changed by scrolling, in this order. Each adds about a screen of
+    // scrolling. No captions: the picture says what it is (alt is read by screen readers).
+    // The order runs from cold stone to open fire, so the page gets hotter as it goes down.
+    // focus (optional) is the part of the picture to keep in view when the screen crops it: 'left% top%'.
+    // Don't repeat a picture that is already on the page above.
+    shots: [
+      { image: 'goat-02', focus: '56% 50%', alt: 'Corvus and a horned demon in a dark street below a stone hall, a shaft of pale light falling across it and a cliff on fire behind.' },
+      { image: 'goat-14', focus: '46% 50%', alt: 'A goat demon, a black shape with one burning eye, hurls a ball of red fire at Corvus, who swings a glowing sword from behind his shield.' },
+      { image: 'goat-03', focus: '70% 50%', alt: 'A street between burning walls, lit orange. In a shaft of pale light Corvus holds his shield against three goat demons.' },
+      { image: 'lost-soul-06', focus: '38% 50%', alt: 'A towering statue with a spear, lit red by burning carts in a cavern, with two small figures fighting at its feet.' },
+      { image: 'anathema-07', alt: 'Anathema, small and burning, stands in a round hall of giant statues lit by fire.' },
+    ],
+  },
+
+  // The last words before the trailer: they stand over the last picture of The World as light comes down.
+  // Empty the verse line to leave them out.
+  closing: {
+    verse: 'O death, where is thy sting? O grave, where is thy victory?',
+    source: '1 Corinthians 15:55',
   },
 
   trailer: {

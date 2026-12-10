@@ -262,28 +262,37 @@ ul, ol { padding: 0; list-style: none; }
 
 .btn--sm { --h: 42px; --cut: 8px; padding: 0 1.4em; font-size: 0.8125rem; }
 
-/* ---------- Source tag: says whether a picture is film or the running game ---------- */
+/* ---------- Ticks: where you are in a pinned sequence. One small diamond per step, the current one lit.
+   Only with scripted motion; the script lights them. ---------- */
 
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7em;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 0.6875rem;
-  line-height: 1;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: rgba(232, 223, 210, 0.72);
+.ticks { display: none; }
+.motion .ticks {
+  position: absolute;
+  z-index: 1;
+  right: var(--gutter);
+  top: 50%;
+  display: grid;
+  gap: 16px;
+  transform: translateY(-50%);
 }
-.tag::before {
-  content: '';
-  width: 5px;
-  height: 5px;
+.ticks li {
+  width: 7px;
+  height: 7px;
   transform: rotate(45deg);
-  background: var(--tag-mark, var(--halo));
+  border: 1px solid rgba(217, 180, 106, 0.55);
+  transition: background-color 0.5s var(--ease-ui), box-shadow 0.5s var(--ease-ui);
 }
-.tag--engine { --tag-mark: var(--ember); }
+.ticks li.is-on { background: var(--halo); box-shadow: 0 0 10px rgba(217, 180, 106, 0.7); }
+@media (max-width: 760px) {
+  .motion .ticks {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: clamp(1.5rem, 4vh, 2.5rem);
+    grid-auto-flow: column;
+    transform: translateX(-50%);
+  }
+}
 
 /* ---------- Footer ---------- */
 

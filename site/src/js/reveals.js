@@ -1,10 +1,8 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const ASH = '#8c8079';
-
 /** Darkness parts top and bottom, like a door opening onto the image. */
-function openVeil(veil, opts = {}) {
+export function openVeil(veil, opts = {}) {
   const tl = gsap.timeline(opts);
   tl.to(veil.querySelector('.veil__top'), { yPercent: -101, duration: 1.9, ease: 'power3.inOut' }, 0)
     .to(veil.querySelector('.veil__bottom'), { yPercent: 101, duration: 1.9, ease: 'power3.inOut' }, 0)
@@ -32,26 +30,8 @@ export function initReveals() {
     });
   });
 
-  // Corvus: the dark parts as he arrives (his lines are scrubbed by src/js/corvus.js).
+  // Corvus: the dark parts as he arrives (his scenes are scrubbed by src/js/corvus.js).
   gsap.utils.toArray('[data-corvus]').forEach((section) => {
     ScrollTrigger.create({ trigger: section, start: 'top 62%', once: true, onEnter: () => openVeil(section.querySelector('.veil')) });
   });
-
-  // Enemies: the image opens, then its one line comes up. No name on screen: the picture introduces it.
-  gsap.utils.toArray('[data-foe]').forEach((foe) => {
-    const veil = foe.querySelector('.veil');
-    const line = foe.querySelector('.foe__line .mask__in');
-    const num = foe.querySelector('.foe__num');
-    gsap.set(line, { yPercent: 110 });
-    gsap.set(num, { opacity: 0 });
-    ScrollTrigger.create({
-      trigger: foe, start: 'top 62%', once: true,
-      onEnter: () => {
-        openVeil(veil);
-        gsap.to(num, { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 0.7 });
-        gsap.to(line, { yPercent: 0, duration: 1.6, ease: 'expo.out', delay: 0.85 });
-      },
-    });
-  });
-
 }

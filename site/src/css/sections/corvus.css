@@ -1,99 +1,161 @@
 /* ==========================================================================
    Corvus: who you are. The first thing you meet at the bottom of the fall.
-   One full-bleed in-engine portrait and a few lines about him. With scripted
-   motion the stage is pinned, the lines take it one at a time and the camera
-   pushes in on his face; without it the lines stand together beside him.
-   No title and no labels on the picture: the portrait introduces him.
+   One scene per line: his portrait, then a picture or a clip for each line
+   after it. With scripted motion the stage is pinned and scrolling changes the
+   scene; without it the scenes follow one another down the page.
+   No title and nothing written on a picture but its line.
    ========================================================================== */
 
-.corvus { position: relative; }
-.corvus__stage {
+.corvus { position: relative; --sh: 100vh; }
+@supports (height: 100svh) { .corvus { --sh: 100svh; } }
+.corvus__stage { position: relative; }
+
+.corvus__scene {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: var(--sh);
   display: flex;
   align-items: center;
   padding: calc(var(--nav-h) + 2rem) var(--gutter) clamp(4rem, 10vh, 7rem);
 }
 .corvus__media { position: absolute; inset: 0; z-index: -2; }
 
-/* The plate is the whole picture at its own shape, sized to cover the stage with room for the push-in, and
-   placed so Corvus (48% across the capture) stands a little right of centre. */
+/* A plate is the whole picture at its own shape, a little larger than the stage, and placed so that one
+   point of the picture (--fx, --fy: shares of its width and height) sits at one point of the screen
+   (--sx, --sy: shares of the screen), without ever showing an edge. Each scene sets its own below.
+   It is placed by arithmetic, not a transform: the script owns the element's transform. */
 .corvus__plate {
-  --pw: max(118vw, 191vh);
-  --pw: max(118vw, 191svh);
-  --stand: 54vw;
-  --mid: 50%;
+  --ratio: 0.5766;   /* height over width: the captures are 5102 x 2942 */
+  --zw: 1.1;         /* how much wider than the screen, when the screen is wide */
+  --zh: 1.1;         /* how much taller than the screen, when the screen is tall */
+  --fx: 0.5;
+  --fy: 0.5;
+  --sx: 0.5;
+  --sy: 0.5;
+  --pw: max(var(--zw) * 100vw, var(--zh) * var(--sh) / var(--ratio));
+  --ph: calc(var(--pw) * var(--ratio));
   position: absolute;
-  /* centred on --mid by arithmetic, not a transform: the script owns the element's transform */
-  top: calc(var(--mid) - var(--pw) * 0.2883);
-  left: calc(var(--stand) - 0.48 * var(--pw));
   width: var(--pw);
-  aspect-ratio: 5102 / 2942;
-  /* the push-in closes on his face */
-  transform-origin: 50.4% 33.5%;
+  height: var(--ph);
+  left: clamp(100vw - var(--pw), var(--sx) * 100vw - var(--fx) * var(--pw), 0px);
+  top: clamp(var(--sh) - var(--ph), var(--sy) * var(--sh) - var(--fy) * var(--ph), 0px);
+  /* the camera moves about the point the scene is framed on */
+  transform-origin: var(--ox, calc(var(--fx) * 100%)) var(--oy, calc(var(--fy) * 100%));
   will-change: transform;
 }
 .corvus__img { position: absolute; inset: 0; display: block; }
 .corvus__img img { width: 100%; height: 100%; object-fit: cover; }
 
+/* His portrait: he stands a little right of centre (48% across the capture), clear of the words, and the
+   push-in closes on his face. */
+.corvus__scene--portrait .corvus__plate {
+  --zw: 1.18;
+  --zh: 1.1014;
+  --fx: 0.48;
+  --sx: 0.54;
+  --ox: 50.4%;
+  --oy: 33.5%;
+}
+/* The lightning clip is 16:9 and is never enlarged at rest. */
+.corvus__plate--clip { --ratio: 0.5625; --zw: 1; --zh: 1; }
+.corvus__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-ui);
+}
+.corvus__video.is-playing { opacity: 1; }
+/* The Lost Soul: its face (45% across, two thirds down the capture) stands left of centre, and the dark
+   of the cave on the right is left for the words. */
+.corvus__scene[data-scene='lost-soul'] .corvus__plate {
+  --zw: 1.08;
+  --zh: 1.08;
+  --fx: 0.455;
+  --fy: 0.67;
+  --sx: 0.43;
+  --sy: 0.6;
+}
+
+/* Dark at the head for the bar, dark at the foot for the next scene, and dark behind the words. */
 .corvus__shade {
+  --head: linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 20%);
+  --foot: linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.55) 13%, rgba(10, 8, 7, 0) 36%);
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 20%),
-    linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.55) 13%, rgba(10, 8, 7, 0) 36%),
+  background: var(--head), var(--foot),
     linear-gradient(to right, rgba(10, 8, 7, 0.78) 0%, rgba(10, 8, 7, 0.42) 28%, rgba(10, 8, 7, 0) 48%);
 }
+.corvus__scene--right .corvus__shade {
+  background: var(--head), var(--foot),
+    linear-gradient(to left, rgba(10, 8, 7, 0.82) 0%, rgba(10, 8, 7, 0.5) 30%, rgba(10, 8, 7, 0) 52%);
+}
+.corvus__scene--foot .corvus__shade {
+  background: var(--head),
+    linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.88) 14%, rgba(10, 8, 7, 0.56) 32%, rgba(10, 8, 7, 0.16) 48%, rgba(10, 8, 7, 0) 60%);
+}
 
-.corvus__text { position: relative; display: grid; gap: 1.1rem; width: min(30rem, 100%); }
+.corvus__line {
+  position: relative;
+  width: min(36rem, 40vw);
+  font-size: clamp(1.375rem, 2.35vw, 2.25rem);
+  line-height: 1.3;
+  color: var(--bone);
+  text-wrap: balance;
+  text-shadow: 0 0 0.9em rgba(10, 8, 7, 0.95), 0 0.04em 0.12em rgba(10, 8, 7, 0.8);
+}
+/* A gold hairline over each line. */
 .corvus__rule {
   display: block;
   width: clamp(3rem, 6vw, 5rem);
   height: 1px;
-  margin-bottom: 0.4rem;
+  margin-bottom: clamp(1.25rem, 2.2vw, 1.9rem);
   background: linear-gradient(90deg, var(--halo), rgba(217, 180, 106, 0));
-  transform-origin: 0 50%;
 }
-.corvus__line {
-  font-size: clamp(1.125rem, 1.6vw, 1.4375rem);
-  line-height: 1.5;
-  color: var(--bone);
-  text-wrap: pretty;
-  text-shadow: 0 0 0.9em rgba(10, 8, 7, 0.95), 0 0.04em 0.12em rgba(10, 8, 7, 0.8);
+.corvus__scene--right { justify-content: flex-end; }
+.corvus__scene--right .corvus__line { width: min(33rem, 36vw); }
+.corvus__scene--foot { align-items: flex-end; justify-content: center; }
+.corvus__scene--foot .corvus__line { width: min(52rem, 100%); text-align: center; }
+.corvus__scene--foot .corvus__rule {
+  margin-inline: auto;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--halo), rgba(217, 180, 106, 0));
 }
-.corvus__tag { position: absolute; right: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); margin: 0; }
 
-/* ---- Scripted motion: pinned, one line on stage at a time ---- */
+/* ---- Scripted motion: pinned, one scene on stage at a time ---- */
 
-/* 0.77 of a screen of scrolling per line (BEAT in src/js/corvus.js), and the screen the stage itself takes. */
-.motion .corvus { height: calc((var(--lines, 3) * 0.77 + 1) * 100vh); }
-.motion .corvus__stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
-.motion .corvus__text { width: min(36rem, 40vw); gap: 0; grid-template-rows: auto 1fr; }
-.motion .corvus__rule { margin-bottom: clamp(1.25rem, 2.2vw, 1.9rem); }
-/* Every line in the same place, each starting under the hairline. */
-.motion .corvus__line {
-  grid-area: 2 / 1;
-  align-self: start;
-  opacity: 0;
-  font-size: clamp(1.375rem, 2.35vw, 2.25rem);
-  line-height: 1.3;
-  text-wrap: balance;
-}
+/* 0.85 of a screen of scrolling per scene (BEAT in src/js/corvus.js), and the screen the stage itself takes. */
+.motion .corvus { height: calc((var(--scenes, 3) * 0.85 + 1) * 100vh); }
+.motion .corvus__stage { position: sticky; top: 0; height: var(--sh); overflow: hidden; }
+.motion .corvus__scene { position: absolute; inset: 0; min-height: 0; }
+/* Until the script takes over, only the portrait shows, and no line. */
+.motion .corvus__scene:not(.corvus__scene--portrait) { opacity: 0; visibility: hidden; }
+.motion .corvus__line { opacity: 0; }
 
 @media (max-width: 899px) {
-  /* A tall screen: he stands in the middle and the words sit at his feet. */
-  .corvus__stage { align-items: flex-end; padding-bottom: clamp(4.5rem, 11vh, 6.5rem); }
-  .corvus__plate { --stand: 50vw; --mid: 44%; }
-  .corvus__shade {
+  /* A tall screen: the picture fills it and the words sit at its foot, whatever side they take when wide. */
+  .corvus__scene,
+  .corvus__scene--right,
+  .corvus__scene--foot {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-bottom: clamp(4.5rem, 11vh, 6.5rem);
+  }
+  .corvus__scene .corvus__line { width: 100%; text-align: left; }
+  .corvus__scene .corvus__rule { margin-inline: 0; background: linear-gradient(90deg, var(--halo), rgba(217, 180, 106, 0)); }
+  .corvus__scene .corvus__shade {
     background:
       linear-gradient(to bottom, var(--void) 0%, rgba(10, 8, 7, 0) 16%),
       linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.92) 22%, rgba(10, 8, 7, 0.6) 40%, rgba(10, 8, 7, 0) 58%);
   }
-  .corvus__text, .motion .corvus__text { width: 100%; }
-  .corvus__tag { right: auto; left: var(--gutter); }
+  /* He stands in the middle, a little high. */
+  .corvus__scene--portrait .corvus__plate { --sx: 0.5; --sy: 0.44; }
+  /* The narrow crop keeps the raised sword, and then the bolt, in frame. */
+  .corvus__plate--clip { --fx: 0.42; }
+  /* Closer on the Lost Soul, and higher, so its face stands clear above the words. */
+  .corvus__scene[data-scene='lost-soul'] .corvus__plate { --zh: 1.3; --sx: 0.5; --sy: 0.46; }
 }

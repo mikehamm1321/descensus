@@ -321,14 +321,6 @@
   gap: 14px 18px;
 }
 
-/* Says what the picture is. The page opens in the game itself, so this one reads "In-engine". */
-.hero__tag {
-  position: absolute;
-  left: var(--gutter);
-  bottom: clamp(1.25rem, 3vh, 2rem);
-  height: 44px;
-}
-
 .hero__controls {
   position: absolute;
   right: var(--gutter);
@@ -392,7 +384,8 @@
 .below { position: relative; padding-top: clamp(4rem, 8vw, 7rem); }
 .below > .section-head { margin-bottom: clamp(1rem, 3vw, 2rem); }
 
-.foe {
+.foe { position: relative; }
+.foe__stage {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -402,7 +395,8 @@
 }
 .foe__media { position: absolute; inset: 0; }
 .foe__img { position: absolute; inset: -5% 0; display: block; }
-.foe__img img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 45% 50%); }
+.foe__img img,
+.foe__then-img img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 45% 50%); }
 /* The Anathema capture is lit far hotter than every other still; pull it back into the dark. */
 .foe[data-image='anathema'] .foe__img img { filter: brightness(0.9) saturate(0.96) contrast(1.06); }
 .foe[data-image='anathema'] .foe__media::after {
@@ -411,7 +405,8 @@
     linear-gradient(to top, var(--void) 0%, rgba(10, 8, 7, 0.7) 18%, rgba(10, 8, 7, 0) 48%),
     radial-gradient(90% 75% at 47% 42%, rgba(10, 8, 7, 0) 30%, rgba(10, 8, 7, 0.8) 100%);
 }
-.foe__media::after {
+.foe__media::after,
+.foe__then::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -430,26 +425,21 @@
   padding: 0 var(--gutter) clamp(4rem, 12vh, 8rem);
 }
 .foe--right .foe__text { text-align: right; }
-/* Where the picture comes from, in the corner the words leave free. */
-.foe__tag { position: absolute; z-index: 3; bottom: clamp(1.25rem, 3vh, 2rem); margin: 0; }
-.foe--left .foe__tag { right: var(--gutter); }
-.foe--right .foe__tag { left: var(--gutter); }
-.foe__num {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-bottom: 1rem;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: var(--t-s);
-  letter-spacing: 0.3em;
-  color: var(--halo);
+/* No name and no number on screen: the picture shows what it is, a gold hairline is drawn on the side the
+   words run from, and one line says the rest. */
+.foe__rule {
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin-bottom: 1.1rem;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0.8), rgba(217, 180, 106, 0));
+  transform-origin: 0 50%;
 }
-/* a short gold hairline beside the numeral, on the side the words run toward */
-.foe__num::after { content: ''; width: 3.5rem; height: 1px; background: linear-gradient(90deg, rgba(217, 180, 106, 0.7), rgba(217, 180, 106, 0)); }
-.foe--right .foe__num { flex-direction: row-reverse; margin-right: -0.3em; }
-.foe--right .foe__num::after { background: linear-gradient(270deg, rgba(217, 180, 106, 0.7), rgba(217, 180, 106, 0)); }
-/* No name on screen: the picture shows what it is, and one line says the rest. */
+.foe--right .foe__rule {
+  margin-left: auto;
+  background: linear-gradient(270deg, rgba(217, 180, 106, 0.8), rgba(217, 180, 106, 0));
+  transform-origin: 100% 50%;
+}
 .foe__line {
   max-width: 27rem;
   font-style: italic;
@@ -460,8 +450,26 @@
 }
 .foe--right .foe__line { margin-left: auto; }
 
+/* An enemy's second picture: a full screen with no words. Without scripted motion it follows the first
+   down the page. With it the screen holds while the second picture takes the first one's place: both
+   are pinned to the same spot, the second laid over the first, and the script dissolves it in. */
+.foe__then { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.foe__then-img { position: absolute; inset: 0; display: block; will-change: transform; }
+.motion .foe--pair { height: 240vh; }
+.motion .foe--pair .foe__stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
+.motion .foe--pair .foe__then {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin-top: -100vh;
+  margin-top: -100svh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @media (max-width: 760px) {
-  .foe { min-height: 92svh; }
+  .foe__stage { min-height: 92svh; }
 }
 
 /* ==========================================================================
@@ -514,7 +522,6 @@
   text-align: center;
 }
 .trailer__content .section-title { text-shadow: 0 0 1.2em rgba(10, 8, 7, 0.7); }
-.trailer__tag { position: absolute; left: var(--gutter); bottom: 25%; margin: 0; }
 .trailer__soon,
 .trailer__play {
   display: grid;
@@ -553,13 +560,11 @@
 .trailer__player[hidden] { display: none; }
 .trailer__player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .trailer__content { grid-area: 1 / 1; }
-.trailer.is-playing .trailer__content,
-.trailer.is-playing .trailer__tag { display: none; }
+.trailer.is-playing .trailer__content { display: none; }
 
 @media (max-width: 760px) {
   .trailer { min-height: 88vh; min-height: 88svh; }
   .trailer__content { margin-top: -14vh; }
-  .trailer__tag { bottom: 22%; }
 }
 
 /* ==========================================================================

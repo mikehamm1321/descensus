@@ -1,4 +1,4 @@
-import { loadVideo, play, isMobile, saveData } from './media.js';
+import { loadVideo, play, fitHeight, saveData } from './media.js';
 
 /**
  * Background loops: <video data-loop data-base="/media/name" data-heights="1440,1080">.
@@ -8,15 +8,10 @@ import { loadVideo, play, isMobile, saveData } from './media.js';
 export function initLoops({ reduced }) {
   if (reduced || saveData()) return;
   document.querySelectorAll('video[data-loop]').forEach((video) => {
-    const heights = video.dataset.heights.split(',').map(Number).sort((a, b) => b - a);
-    const pick = () => {
-      if (isMobile()) return heights[heights.length - 1];
-      const cover = Math.max(innerWidth, innerHeight * (16 / 9)) * Math.min(devicePixelRatio || 1, 2);
-      return heights.find((h, i) => i === heights.length - 1 || cover > heights[i + 1] * (16 / 9) * 1.15);
-    };
+    const heights = video.dataset.heights.split(',').map(Number);
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        loadVideo(video, pick());
+        loadVideo(video, fitHeight(heights));
         play(video);
       } else if (video.dataset.loaded) video.pause();
     }, { rootMargin: '300px 0px' }).observe(video.parentElement);

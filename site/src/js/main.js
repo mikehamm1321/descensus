@@ -11,6 +11,7 @@ import { initFall } from './fall.js';
 import { initHarrowing } from './harrowing.js';
 import { initWorld } from './world.js';
 import { initCorvus } from './corvus.js';
+import { initBelow } from './below.js';
 import { initLoops } from './loops.js';
 import { initNav } from './nav.js';
 import { initTrailer } from './trailer.js';
@@ -71,8 +72,9 @@ initDepth(document, { reduced, allowSoftware: new URLSearchParams(location.searc
 if (!reduced) {
   initReveals();
   initCorvus();
-  initWorld();
   initHarrowing();
+  initBelow();
+  initWorld();
   const canvas = document.querySelector('[data-embers]');
   if (canvas) initEmbers(canvas);
 }

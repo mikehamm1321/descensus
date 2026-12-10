@@ -1,6 +1,6 @@
 # Status
 
-Updated Dec 9, 2026. A session updates this before it ends.
+Updated Dec 10, 2026. A session updates this before it ends.
 
 ## Now
 - `assets/` (from Descensus-build) and `site/` (from descensus-site) moved in with their history; the site builds.
@@ -30,13 +30,21 @@ Updated Dec 9, 2026. A session updates this before it ends.
   boxed gallery but a pinned sequence of six full-screen in-engine pictures that change as you scroll (the
   lightbox is gone with it); Corvus has Michael's three lines, one on stage at a time over the portrait, and no
   gear list. The page now says "centurion", not "legionary".
+- Dec 10, fourth pass (Michael, from a desktop): every "Cinematic" / "In-engine" tag, picture caption and enemy
+  numeral is gone. Corvus is three scenes: the portrait, the clip of him using the lightning scroll behind his
+  second line, the Lost Soul behind his third. The I to IV sequence now comes straight after Corvus. What Waits
+  Below is Goat Demon, Anathema (its fire takes the portrait's place as you scroll) and St. Michael. The World is
+  five pictures with none repeated (the cold courtyard and the repeated goat street are out; the goat hurling
+  fire is in) and ends on the verse, which moved there from the Harrowing. `scripts/check.mjs`: 49 of 49.
 
 ## Next
 - Michael looks at the preview and says what to change, then the branch merges to `main` (that deploys the site).
-- Open for Michael: approve the new wording (the tagline and the Corvus lines are his; the enemy lines for Lost
-  Soul and Goat Demon and the captions in The World are drafts in `site/content.js`), the real name of
-  the goat enemy, listen to the ambience and say keep, change or remove, send the logo file at full size (the site
-  still typesets the name), and the Steam link and trailer ID when they exist.
+- Open for Michael: approve the new wording (the tagline and the Corvus lines are his; the Goat Demon line is a
+  draft in `site/content.js`), say whether the verse may close The World (it was under the four deeds), the real
+  name of the goat enemy, listen to the ambience and say keep, change or remove, send the logo file at full size
+  (the site still typesets the name), and the Steam link and trailer ID when they exist.
+- The home page no longer says which pictures are in-engine and which are from the cinematics (his decision). The
+  lightning scroll clip is from the trailer, so it is generated footage shown without a label.
 - The restored 4K St. Michael shrine still exists only as the site's optimized files. Michael said to save its PNG
   master (`Descensus_Cinematic_St_Michael_Shrine.png`, 10.2 MB) to Drive, but the Drive connector refuses uploads
   over 10 MB, so it is not there yet. It is not in this repo either (masters stay out).

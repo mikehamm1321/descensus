@@ -31,7 +31,7 @@ from PIL import Image, ImageFilter
 
 SLUGS = ['abyss', 'anathema', 'corvus-01', 'corvus-02', 'lost-soul', 'st-michael', 'st-michael-shrine',
          # the bestiary's goat demon and the gallery (name each master <slug>.png, as build-images.mjs lists them)
-         'goat-01', 'goat-02', 'goat-03', 'goat-04', 'goat-08', 'anathema-07', 'anathema-16', 'anathema-17', 'lost-soul-06']
+         'goat-02', 'goat-03', 'goat-04', 'goat-08', 'anathema-07', 'anathema-16', 'anathema-17', 'lost-soul-06']
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 

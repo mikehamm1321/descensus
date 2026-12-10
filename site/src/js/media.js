@@ -14,6 +14,17 @@ export const isMobile = () =>
 
 export const saveData = () => Boolean(navigator.connection && navigator.connection.saveData);
 
+/**
+ * Which of a loop's encoded heights suits this screen: the smallest on a phone, otherwise the smallest
+ * that still covers the screen at its pixel density (capped at 2x) without being stretched more than 15%.
+ */
+export function fitHeight(heights) {
+  const list = [...heights].sort((a, b) => b - a);
+  if (isMobile()) return list[list.length - 1];
+  const cover = Math.max(innerWidth, innerHeight * (16 / 9)) * Math.min(devicePixelRatio || 1, 2);
+  return list.find((h, i) => i === list.length - 1 || cover > list[i + 1] * (16 / 9) * 1.15);
+}
+
 /** Sets the best-fitting source on a <video data-base="/media/name"> and starts it. */
 export function loadVideo(video, height) {
   if (video.dataset.loaded) return;

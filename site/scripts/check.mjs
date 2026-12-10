@@ -56,12 +56,25 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const navHidden = await page.evaluate(() => getComputedStyle(document.querySelector('[data-nav]')).visibility);
   check('hidden nav is out of the tab order while over the hero', navHidden === 'hidden', navHidden);
 
-  // The page opens in the game itself: the in-engine Abyss, looping, labelled as such.
+  // The page opens in the game itself: the Abyss, looping.
   const film = await page.evaluate(() => {
     const v = document.querySelector('[data-hero-video]');
-    return { loop: v.loop, src: v.currentSrc.split('/').pop(), tag: document.querySelector('.hero__tag').textContent.trim() };
+    return { loop: v.loop, src: v.currentSrc.split('/').pop() };
   });
-  check('the hero is the looping in-engine Abyss, labelled In-engine', film.loop && /^hero-/.test(film.src) && film.tag === 'In-engine', JSON.stringify(film));
+  check('the hero is the looping Abyss', film.loop && /^hero-/.test(film.src), JSON.stringify(film));
+  // Nothing on the page says where a picture comes from, and no picture carries a caption or a number.
+  const labels = await page.evaluate(() => ({
+    tags: document.querySelectorAll('.tag, .hero__tag, .fall__tag, .foe__tag, .foe__num, .harrowing__tag, .trailer__tag, .world__caption, .world__name').length,
+    words: (document.body.textContent.match(/in-engine|cinematic/gi) || []).length,
+  }));
+  check('no source labels or captions anywhere on the page', labels.tags === 0 && labels.words === 0, JSON.stringify(labels));
+  // The story order: the fall, Corvus, the four deeds, what waits below, the world, the trailer.
+  const order = await page.evaluate(() => ({
+    sections: [...document.querySelectorAll('main > section')].map((x) => x.id).join(','),
+    nav: [...document.querySelectorAll('.nav__links a')].map((a) => a.getAttribute('href')).join(','),
+  }));
+  check('the four deeds come straight after Corvus, before the enemies and the world',
+    order.sections === 'top,descent,corvus,harrowing,below,world,trailer,join' && order.nav === '#descent,#harrowing,#below,#world,#trailer,#join', JSON.stringify(order));
 
   await page.keyboard.press('Tab');
   const ctrl = await page.evaluate(() => ({ label: document.activeElement.getAttribute('aria-label'), pressed: document.activeElement.getAttribute('aria-pressed') }));
@@ -84,16 +97,25 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const hush = await page.evaluate(() => document.activeElement.getAttribute('aria-pressed'));
   check('and Enter again turns it off', hush === 'false', hush);
 
-  // Every still says where it comes from: St. Michael is from the cinematics, the rest is the game.
+  // What Waits Below: the goat demon, Anathema with its fire directly under it, and St. Michael.
   const origins = await page.evaluate(() => ({
-    foes: [...document.querySelectorAll('[data-foe]')].map((f) => `${f.querySelector('.foe__name').textContent.trim()}: ${f.querySelector('.foe__tag').textContent.trim()}`),
+    foes: [...document.querySelectorAll('[data-foe]')].map((f) => {
+      const then = f.querySelector('[data-foe-then] img');
+      return `${f.querySelector('.foe__name').textContent.trim()}: ${f.dataset.image}${then ? ` + ${then.getAttribute('src').match(/img\/(.+?)-\d+\./)[1]}` : ''}`;
+    }),
     old: /battle angel/i.test(document.querySelector('main').textContent) || Boolean(document.querySelector('main img[src*="battle-angel"]')),
   }));
-  check('What Waits Below: three in-engine enemies, St. Michael is Cinematic, and the Battle Angel is gone',
-    origins.foes.join(' | ') === 'Lost Soul: In-engine | Goat Demon: In-engine | Anathema: In-engine | St. Michael: Cinematic' && !origins.old, JSON.stringify(origins));
+  check('What Waits Below: goat demon, Anathema and its fire, St. Michael; the Battle Angel is gone',
+    origins.foes.join(' | ') === 'Goat Demon: goat-08 | Anathema: anathema + anathema-16 | St. Michael: st-michael-shrine' && !origins.old, JSON.stringify(origins));
   // Show, don't tell: no title names an enemy or Corvus. The names are there for screen readers only.
   const titles = await page.evaluate(() => [...document.querySelectorAll('.foe__name, #corvus-title')].map((el) => { const r = el.getBoundingClientRect(); return `${el.textContent.trim()}:${Math.round(r.width)}x${Math.round(r.height)}`; }));
-  check('no title card names an enemy or Corvus (names are for screen readers)', titles.length === 5 && titles.every((t) => /:1x1$/.test(t)), titles.join(' '));
+  check('no title card names an enemy or Corvus (names are for screen readers)', titles.length === 4 && titles.every((t) => /:1x1$/.test(t)), titles.join(' '));
+  // No picture is used twice on the page.
+  const twice = await page.evaluate(() => {
+    const names = [...document.querySelectorAll('main img')].map((i) => (i.getAttribute('src').match(/img\/(.+?)-\d+\./) || [])[1]).filter(Boolean);
+    return names.filter((x, i) => names.indexOf(x) !== i);
+  });
+  check('no picture appears twice on the page', twice.length === 0, twice.join(', '));
   // No picture on the page is missing: every <img> that has loaded has real pixels.
   const broken = await page.evaluate(async () => {
     const imgs = [...document.querySelectorAll('main img')];
@@ -117,11 +139,11 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
   const tr = await page.evaluate(() => {
     const m = document.querySelector('.trailer__media').getBoundingClientRect();
     const v = document.querySelector('.trailer__video');
-    return { left: Math.round(m.left), width: Math.round(m.width), vw: document.documentElement.clientWidth, src: v.currentSrc.split('/').pop().split('?')[0], soon: document.querySelector('.trailer__soon, .trailer__play')?.textContent.trim(), tag: document.querySelector('.trailer__tag').textContent.trim() };
+    return { left: Math.round(m.left), width: Math.round(m.width), vw: document.documentElement.clientWidth, src: v.currentSrc.split('/').pop().split('?')[0], soon: document.querySelector('.trailer__soon, .trailer__play')?.textContent.trim() };
   });
-  check('the trailer fills the width behind its title, labelled Cinematic', tr.left === 0 && tr.width === tr.vw && /^trailer-/.test(tr.src) && Boolean(tr.soon) && tr.tag === 'Cinematic', JSON.stringify(tr));
+  check('the trailer fills the width behind its title', tr.left === 0 && tr.width === tr.vw && /^trailer-/.test(tr.src) && Boolean(tr.soon), JSON.stringify(tr));
 
-  // The Harrowing: each of the four deeds has its own picture behind it, and the label follows.
+  // The Harrowing: each of the four deeds takes the stage in turn over its own picture; the last one stays.
   const hb = await page.evaluate(() => { const r = document.querySelector('#harrowing').getBoundingClientRect(); return { top: r.top + scrollY, travel: r.height - innerHeight }; });
   const deedAt = async (f) => {
     await page.evaluate((y) => window.scrollTo(0, y), Math.round(hb.top + hb.travel * f));
@@ -129,13 +151,18 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     return page.evaluate(() => {
       const op = (el) => Number(getComputedStyle(el).opacity) * (getComputedStyle(el).visibility === 'hidden' ? 0 : 1);
       const layers = [...document.querySelectorAll('.harrowing__layer')].map(op);
-      const tags = [...document.querySelectorAll('.harrowing__tag')];
-      return { top: layers.lastIndexOf(Math.max(...layers.filter((o) => o > 0.9))), tag: tags.filter((t) => op(t) > 0.9).map((t) => t.textContent.trim()).join('+') };
+      const up = [...document.querySelectorAll('.deed')].map((d) => Math.abs(new DOMMatrix(getComputedStyle(d.querySelector('.deed__name .mask__in')).transform).m42) < 1 && op(d.querySelector('.deed__line')) > 0.9);
+      const tick = [...document.querySelectorAll('.deeds__ticks li')].map((t) => t.classList.contains('is-on'));
+      return {
+        layer: layers.lastIndexOf(Math.max(...layers.filter((o) => o > 0.9))),
+        deed: up.map((on, i) => (on ? i : '')).join(''), tick: tick.map((on, i) => (on ? i : '')).join(''),
+        name: document.querySelectorAll('.deed__name')[up.indexOf(true)]?.textContent.trim(),
+      };
     });
   };
-  const deeds = [await deedAt(0.06), await deedAt(0.36), await deedAt(0.58), await deedAt(0.86)];
-  check('the Harrowing shows a picture per deed: in-engine, cinematic, in-engine, in-engine',
-    deeds.map((d) => `${d.top}:${d.tag}`).join(' ') === '0:In-engine 1:Cinematic 2:In-engine 3:In-engine', JSON.stringify(deeds));
+  const deeds = [await deedAt(0.12), await deedAt(0.37), await deedAt(0.62), await deedAt(0.9), await deedAt(1)];
+  check('the Harrowing: one deed on stage at a time, each over its own picture, and the last one stays',
+    deeds.map((d) => `${d.layer}${d.deed}${d.tick}`).join(' ') === '000 111 222 333 333' && /^Battle demons$/i.test(deeds[0].name) && /^Conquer Hell/i.test(deeds[4].name), JSON.stringify(deeds));
 
   // Shared by the pinned sections: go to a share of a section's pinned travel and let the scrub settle.
   const travel = async (sel) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top + scrollY, travel: r.height - innerHeight }; }, sel);
@@ -144,7 +171,8 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     await page.waitForTimeout(1600);
   };
 
-  // The World: no boxes. One full-screen picture at a time, changed by scrolling, with its small caption.
+  // The World: no boxes and no captions. One full-screen picture at a time, changed by scrolling, and the
+  // page's closing verse over the last one.
   const wb = await travel('#world');
   const shotAt = async (f) => {
     await goTo(wb, f);
@@ -156,38 +184,77 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
       const stage = document.querySelector('.world__stage').getBoundingClientRect();
       const plate = shots[i].querySelector('.world__plate').getBoundingClientRect();
       return {
-        i, count: shots.length, shown: on.filter((o) => o > 0.9).length,
+        i, shown: on.filter((o) => o > 0.9).length,
         pinned: Math.round(stage.top) === 0 && Math.round(stage.height) === innerHeight,
         covers: plate.left <= 0.5 && plate.top <= 0.5 && plate.right >= stage.right - 0.5 && plate.bottom >= stage.bottom - 0.5,
-        name: shots[i].querySelector('.world__name').textContent.trim(),
-        tag: shots[i].querySelector('.tag').textContent.trim(),
-        capOn: op(shots[i].querySelector('.world__caption')) > 0.9,
+        words: shots[i].textContent.trim(),
+        tick: [...document.querySelectorAll('.world__ticks li')].findIndex((t) => t.classList.contains('is-on')),
+        verse: op(document.querySelector('.world__verse p')), cite: op(document.querySelector('.world__verse cite')),
+        light: op(document.querySelector('.world__light')),
       };
     });
   };
   const n = await page.evaluate(() => document.querySelectorAll('[data-shot]').length);
-  const seen = [await shotAt(0.5 / n), await shotAt(2.5 / n), await shotAt((n - 0.5) / n)];
-  check('the World is a pinned sequence: one full-screen picture at a time, each with its caption',
-    wb.travel > 2500 && seen.every((x) => x.pinned && x.covers && x.shown === 1 && x.capOn && x.tag === 'In-engine')
-      && seen.map((x) => x.i).join(',') === `0,2,${n - 1}` && seen[0].name === 'The burning quarter',
+  const units = n + 1.2;   // a unit of scrolling per picture, then the closing verse (TAIL in world.js)
+  const seen = [await shotAt(0.5 / units), await shotAt(2.5 / units), await shotAt((n - 0.5) / units)];
+  check('the World is a pinned sequence: one full-screen picture at a time, with nothing written on it',
+    n === 5 && wb.travel > 2500 && seen.every((x) => x.pinned && x.covers && x.shown === 1 && x.words === '' && x.verse < 0.05)
+      && seen.map((x) => `${x.i}${x.tick}`).join(',') === `00,22,${n - 1}${n - 1}`,
     JSON.stringify({ travel: Math.round(wb.travel), seen }));
+  const close = await shotAt((n + 0.9) / units);
+  const verse = await page.evaluate(() => document.querySelector('.world__verse').textContent.replace(/\s+/g, ' ').trim());
+  check('the World closes on the verse: light over the last picture, and the words alone',
+    close.i === n - 1 && close.pinned && close.verse > 0.95 && close.cite > 0.95 && close.light > 0.95 && /^O death, where is thy sting\?.*1 Corinthians 15:55$/.test(verse),
+    JSON.stringify({ close, verse }));
   const boxes = await page.evaluate(() => document.querySelectorAll('.shot, [data-lightbox], [data-lightbox-open]').length);
   check('no boxed gallery or lightbox is left on the page', boxes === 0, String(boxes));
 
-  // Corvus: his lines take the stage one at a time over the portrait; no gear list and no labels on the picture.
+  // Corvus: three scenes, each a picture and one line. The portrait, the lightning scroll (a clip that plays
+  // while its line is up), then the Lost Soul. No gear list and nothing labelled.
   const cb = await travel('#corvus');
-  const lineAt = async (f) => {
+  const sceneAt = async (f) => {
     await goTo(cb, f);
-    return page.evaluate(() => [...document.querySelectorAll('.corvus__line')].map((l) => Number(getComputedStyle(l).opacity) > 0.9).map((on, i) => (on ? i : '')).join(''));
+    return page.evaluate(() => {
+      const op = (el) => Number(getComputedStyle(el).opacity) * (getComputedStyle(el).visibility === 'hidden' ? 0 : 1);
+      const on = (list) => list.map((el, i) => (op(el) > 0.9 ? i : '')).join('');
+      const clip = document.querySelector('video[data-clip]');
+      return {
+        scene: on([...document.querySelectorAll('[data-scene]')]), line: on([...document.querySelectorAll('.corvus__line')]),
+        playing: !clip.paused && clip.readyState > 2, clip: clip.currentSrc.split('/').pop().split('?')[0],
+        scale: new DOMMatrix(getComputedStyle(document.querySelector('.corvus__scene--portrait .corvus__plate')).transform).a,
+      };
+    });
   };
-  const said = [await lineAt(0.1), await lineAt(0.45), await lineAt(0.95)];
+  const said = [await sceneAt(0.05), await sceneAt(0.43), await sceneAt(0.9)];
   const cor = await page.evaluate(() => ({
     lines: [...document.querySelectorAll('.corvus__line')].map((l) => l.textContent.trim()),
+    scenes: [...document.querySelectorAll('[data-scene]')].map((x) => x.dataset.scene).join(','),
+    third: document.querySelector('[data-scene="lost-soul"] img').getAttribute('src'),
     gear: document.querySelectorAll('.gear-label, .gear-mark, .corvus__gear').length,
-    scale: new DOMMatrix(getComputedStyle(document.querySelector('.corvus__plate')).transform).a,
   }));
-  check('Corvus: three lines, one on stage at a time, the camera pushed in, and no gear list',
-    said.join(' ') === '0 1 2' && cor.lines.length === 3 && /^Play as Corvus/.test(cor.lines[0]) && cor.gear === 0 && cor.scale > 1.08, JSON.stringify({ said, cor }));
+  check('Corvus: three scenes, one on stage at a time, each with its own line, and no gear list',
+    said.map((x) => `${x.scene}${x.line}`).join(' ') === '00 11 22' && cor.scenes === 'corvus-01,lightning,lost-soul' && cor.lines.length === 3
+      && /^Play as Corvus/.test(cor.lines[0]) && /power of prayer/.test(cor.lines[1]) && /^Face demons of the deep/.test(cor.lines[2])
+      && /img\/lost-soul-\d/.test(cor.third) && cor.gear === 0 && said[0].scale > 1.03, JSON.stringify({ said, cor }));
+  check('Corvus: the lightning clip plays while its line is up, and only then',
+    /^lightning-\d+\./.test(said[1].clip) && said[1].playing && !said[0].playing && !said[2].playing, JSON.stringify(said));
+
+  // Anathema: the screen holds while the fire takes the portrait's place, with no words over it.
+  const pb = await travel('.foe--pair');
+  const pairAt = async (f) => {
+    await goTo(pb, f);
+    return page.evaluate(() => {
+      const op = (el) => Number(getComputedStyle(el).opacity) * (getComputedStyle(el).visibility === 'hidden' ? 0 : 1);
+      const pair = document.querySelector('.foe--pair');
+      const stage = pair.querySelector('.foe__stage').getBoundingClientRect();
+      const then = pair.querySelector('[data-foe-then]');
+      const r = then.getBoundingClientRect();
+      return { pinned: Math.round(stage.top) === 0, words: op(pair.querySelector('.foe__text')), fire: op(then), over: Math.round(r.top) === 0 && Math.round(r.height) === innerHeight };
+    });
+  };
+  const pair = [await pairAt(0.1), await pairAt(0.85)];
+  check('Anathema: the portrait and its line, then the fire takes the whole screen in its place',
+    pair[0].pinned && pair[0].words > 0.95 && pair[0].fire < 0.05 && pair[1].pinned && pair[1].words < 0.05 && pair[1].fire > 0.95 && pair[1].over, JSON.stringify(pair));
   await page.close();
 }
 
@@ -224,13 +291,13 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     const op = (sel) => Number(getComputedStyle(document.querySelector(sel)).opacity);
     const y = (el) => new DOMMatrix(getComputedStyle(el).transform).m42;
     return {
-      arrival: op('.fall__arrival'), cine: op('.fall__tag--cine'), engine: op('.fall__tag--engine'),
+      arrival: op('.fall__arrival'),
       place: Math.abs(y(document.querySelector('.fall__place .mask__in'))) < 1,
       lines: [...document.querySelectorAll('.fall__line .mask__in')].filter((el) => Math.abs(y(el)) < 1).length,
     };
   });
-  check('end of the fall: the in-engine Abyss, its name, and the tag now says In-engine',
-    end.arrival > 0.98 && end.cine < 0.05 && end.engine > 0.95 && end.place && end.lines === 0, JSON.stringify(end));
+  check('end of the fall: the Abyss and its name, and no line of the fall left over it',
+    end.arrival > 0.98 && end.place && end.lines === 0, JSON.stringify(end));
   await page.close();
 }
 
@@ -256,6 +323,18 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     fallStills: [...document.querySelectorAll('.fall__beat picture img')].length,
     line: getComputedStyle(document.querySelector('.fall__line .mask__in')).transform,
     depthCanvases: document.querySelectorAll('[data-depth] canvas').length,
+    // Without motion every pinned sequence is laid out down the page, with all of its words in place.
+    scenes: [...document.querySelectorAll('[data-scene]')].map((sc) => {
+      const st = getComputedStyle(sc); const line = getComputedStyle(sc.querySelector('.corvus__line'));
+      return st.position !== 'absolute' && st.visibility === 'visible' && st.opacity === '1' && line.opacity === '1' && sc.offsetHeight >= innerHeight;
+    }),
+    clip: Boolean(document.querySelector('video[data-clip]').dataset.loaded || document.querySelector('video[data-clip]').currentSrc),
+    fire: (() => { const st = getComputedStyle(document.querySelector('[data-foe-then]')); return st.visibility === 'visible' && st.opacity === '1' && st.position !== 'sticky'; })(),
+    foeLines: [...document.querySelectorAll('.foe__line .mask__in')].every((el) => getComputedStyle(el).transform === 'none'),
+    shots: [...document.querySelectorAll('[data-shot]')].filter((sh) => { const st = getComputedStyle(sh); return st.visibility === 'visible' && st.opacity === '1' && st.position !== 'absolute'; }).length,
+    verse: getComputedStyle(document.querySelector('.world__verse p')).opacity + getComputedStyle(document.querySelector('.world__verse cite')).opacity,
+    deeds: [...document.querySelectorAll('.deed__line')].filter((el) => getComputedStyle(el).opacity === '1').length,
+    ticks: [...document.querySelectorAll('.ticks')].map((t) => getComputedStyle(t).display).join(','),
   }));
   check('reduced motion: no smooth scroll', !s.lenis && !s.motion, JSON.stringify({ lenis: s.lenis, motion: s.motion }));
   check('reduced motion: hero video not autoplayed, control offers Play', !s.videoSrc && s.toggle === 'Play background video', `${s.videoSrc} / ${s.toggle}`);
@@ -265,6 +344,11 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
     s.veil === 'none' && !s.fallLive && s.fallCanvas === 'none' && s.fallStills === 3 && s.line === 'none',
     `${s.veil} ${s.fallLive} ${s.fallCanvas} ${s.fallStills} ${s.line}`);
   check('reduced motion: stills stay still (no depth canvases)', s.depthCanvases === 0, String(s.depthCanvases));
+  check('reduced motion: Corvus is three full pictures down the page, each with its line; the clip is not fetched',
+    s.scenes.length === 3 && s.scenes.every(Boolean) && !s.clip, JSON.stringify({ scenes: s.scenes, clip: s.clip }));
+  check('reduced motion: the deeds, the enemies with the fire, the world and its verse are all laid out, with no progress marks',
+    s.deeds === 4 && s.fire && s.foeLines && s.shots === 5 && s.verse === '11' && s.ticks === 'none,none',
+    JSON.stringify({ deeds: s.deeds, fire: s.fire, foeLines: s.foeLines, shots: s.shots, verse: s.verse, ticks: s.ticks }));
   await ctx.close();
 }
 

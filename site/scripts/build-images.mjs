@@ -36,11 +36,11 @@ const SHOTS = {
   'anathema-07': ['Combat_Anathema_07.png'],
   'anathema-16': ['Combat_Anathema_16.png'],
   'anathema-17': ['Combat_Anathema_17.png'],
-  'goat-01': ['Combat_Goat_Enemy_01.png'],
   'goat-02': ['Combat_Goat_Enemy_02.png'],
   'goat-03': ['Combat_Goat_Enemy_03.png'],
   'goat-04': ['Combat_Goat_Enemy_04.png'],
   'goat-08': ['Combat_Goat_Enemy_08.png'],
+  'goat-14': ['Combat_Goat_Enemy_14.png'],
   'lost-soul-05': ['Combat_Lost_Soul_05.png'],
   'lost-soul-06': ['Combat_Lost_Soul_06.png'],
 };
@@ -67,6 +67,8 @@ const POSTERS = {
   // First frames of the loops: the picture each video fades in over.
   'hero-poster': { file: path.join(ROOT, 'scripts/.hero-poster.png'), widths: [960, 1600, 2560] },
   'harrowing-poster': { file: path.join(ROOT, 'scripts/.harrowing-poster.png'), widths: [960, 1600, 2560] },
+  // Not a first frame: the sword raised with lightning on it, standing in for the lightning clip.
+  'lightning-poster': { file: path.join(ROOT, 'scripts/.lightning-poster.png'), widths: [960, 1600, 2560] },
   // Full-bleed since the trailer section lost its frame, so it goes up to the clip's own 1920 px.
   'trailer-poster': { file: path.join(ROOT, 'scripts/.trailer-poster.png'), widths: [960, 1600, 1920] },
 };

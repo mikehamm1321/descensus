@@ -12,7 +12,7 @@ owner's approval.
 |---|---|---|---|
 | I. The Abyss | The burning tree over the chasm, the name of the game | In-engine loop | ember red on black |
 | II. The fall | He waits in the rift, then steps off; you go over the edge after Him. The scroll is the fall | Cinematic (trailer opening) | gold light, black, then fire |
-| III. Hades | The Abyss, Corvus, what waits below, the four things you do | In-engine captures; St. Michael is a cinematic still | ember red, cold blue |
+| III. Hades | The Abyss, Corvus, the four things you do, what waits below, the world | In-engine captures; St. Michael is a cinematic still and the lightning scroll a trailer clip | ember red, cold blue |
 | IV. Light | Trailer, sign-up | Cinematic (the storm from the trailer's opening) and type | angelic gold |
 
 ## Decisions
@@ -24,9 +24,12 @@ owner's approval.
 - **Sources.** In-engine screenshots and camera pans are the base. From the trailer only the cinematic opening may
   be used (Jerusalem, the cross, the light, the rift, the edge, the fall, the Abyss). Never the trailer's gameplay
   cuts, the running crowd, or the angel and demon fights: they are not final. The site must not rest on trailer
-  material alone.
-- **Honesty.** Every moving or still picture is tagged `Cinematic` or `In-engine` where a visitor could mistake one
-  for the other. Nothing generated is presented as gameplay.
+  material alone. One exception, asked for by name by the owner (Dec 10): the clip of Corvus using the lightning
+  scroll, behind his second line.
+- **Honesty.** The home page carries no `Cinematic` / `In-engine` tags any more: the owner had them removed as
+  "bland definition notes" (Dec 10), so the page no longer says which pictures are captured in the game. This
+  file's tables are the record of where each picture comes from. The press kit still holds in-engine captures
+  only and says so.
 - **Sharpness.** No grain or noise layer over the page. Never draw a picture larger than its pixels: no zooms or
   overscan beyond what the chosen source can cover at device pixel ratio 2. No AI upscaling of in-engine captures.
   One cinematic still is restored, not captured: see "St. Michael" under As built.
@@ -39,19 +42,20 @@ owner's approval.
 - **Controls.** Buttons and other controls are designed objects (forged metal, lit edge, a real pressed state),
   never flat default pills.
 
-## As built (Dec 9, 2026)
+## As built (Dec 10, 2026)
 
 Both helper branches are merged into `claude/site-aaa`; the branch awaits the owner's look at the Vercel preview.
+The rows are in page order.
 
 | Section | What it is | Files |
 |---|---|---|
 | Hero | The Abyss with the burning leaves (in-engine loop, the owner's choice for the top of the page); lit wordmark; two forged buttons. The picture fills the first screen; there is no strip of facts under it (the owner had it removed) | `src/js/hero.js`, `media/hero-*` |
 | Sound | One ambience loop, off until someone presses a sound button (hero corner, top bar, phone menu); the file is not fetched before that | `src/js/sound.js`, `media/ambience.mp3` |
-| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the centurion follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. The tag changes from Cinematic to In-engine with the picture. Only a coarse pass of the frames loads with the page; the rest starts on the first scroll | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
-| Corvus | The in-engine portrait, full-bleed, pinned. His three lines (the owner's copy) take the stage one at a time while the camera pushes in on his face. No title, no gear labels, no list | `src/js/corvus.js`, `src/css/sections/corvus.css`, `content.js` -> `corvus.lines` |
-| What waits below | Four full-bleed entries, each a picture and one line with no name on screen: Lost Soul, Goat Demon, Anathema (in-engine) and St. Michael (cinematic) | `content.js` -> `below.enemies` |
-| The World | Six in-engine captures, pinned: one fills the screen at a time, scrolling dissolves to the next, and each is a slow camera move (on a phone it pans across the picture). A small caption and the source tag at the foot. No boxes, no lightbox | `src/js/world.js`, `src/css/sections/world.css`, `content.js` -> `world.shots` |
-| The Harrowing | The four deeds, one at a time, each over its own picture (Anathema fight, St. Michael, the statue cavern, then the torch-lit passage running in-engine), ending on the verse as the light rises | `src/js/harrowing.js`, `src/css/sections/harrowing.css`, `media/harrowing-*` |
+| The fall (`#descent`) | Pinned stage, frames drawn by scroll position: Christ floats in the golden rift as the first line rises, He steps off, the centurion follows, the chasm, the burning city, then a dissolve into the in-engine Abyss with its name. Three lines, one at a time. A hairline gauge on the right shows the depth. Only a coarse pass of the frames loads with the page; the rest starts on the first scroll | `src/js/fall.js`, `src/js/sequence.js`, `src/css/sections/fall.css`, `public/seq/fall/`, cut in `scripts/build-sequence.config.json` |
+| Corvus | Pinned, three scenes, each a full-screen picture and one line of the owner's copy: the in-engine portrait (the camera pushes in on his face); the lightning scroll, a clip from the trailer that starts from its first frame each time its line comes on; the Lost Soul (in-engine). The line sits where the picture leaves room: left, foot, right; at the foot on a phone. No title, no labels | `src/js/corvus.js`, `src/css/sections/corvus.css`, `content.js` -> `corvus.scenes`, `media/lightning-*` |
+| The Harrowing | The four deeds, I to IV, one at a time, each over its own picture (Anathema fight, St. Michael, the statue cavern, then the torch-lit passage running in-engine). Straight after Corvus: the owner calls these the best shots and most of the story. The last deed stays on stage as light comes down | `src/js/harrowing.js`, `src/css/sections/harrowing.css`, `media/harrowing-*` |
+| What waits below | Three full-bleed entries, each a picture and one line with no name or number on screen: Goat Demon, Anathema (in-engine) and St. Michael (cinematic). Anathema holds the screen while its fire (the beam, `anathema-16`) takes the portrait's place, with no words over it | `src/js/below.js`, `content.js` -> `below.enemies` (`then` = the second picture) |
+| The World | Five in-engine captures, pinned, cold to fire: one fills the screen at a time, scrolling dissolves to the next, and each is a slow camera move (on a phone it pans across the picture). Nothing is written on a picture. It closes the page's story: the last picture darkens, light comes down and the verse (1 Corinthians 15:55) stands alone | `src/js/world.js`, `src/css/sections/world.css`, `content.js` -> `world.shots`, `closing` |
 | Trailer, Join | The trailer is one full-bleed picture that fades into the page above and below it (the storm over Golgotha from the trailer's opening, until the film exists; with a YouTube ID the player opens over it), then the sign-up in gold | `src/js/trailer.js`, `src/js/signup.js` |
 
 Second pass, same day (owner approved the plan after a review of the first build):
@@ -91,8 +95,28 @@ Third pass, same day (the owner, after walking the preview on his phone):
   became "centurion" wherever the page describes him. Do not bring labels or lists back onto the picture.
 - The small name at the head of a pinned stage (`.pin-title` in `base.css`) is shared by The World and The Harrowing.
 
+Fourth pass, Dec 10 (the owner, after walking the third pass on a desktop):
+
+- **No source tags, no captions.** "Cinematic" in the corner and "anywhere there are bland definition notes like
+  that" are gone: the `Cinematic` / `In-engine` tags everywhere, the captions in The World (no invented place
+  names either), and the numerals on the enemies, which would have fought with I to IV. Do not bring them back.
+  The pinned sequences show where you are with small marks instead (`.ticks` in `base.css`).
+- **A picture per line for Corvus.** His second line ("using the power of prayer") plays the clip of him using
+  the lightning scroll; his third ("Face demons of the deep") shows the Lost Soul, which left What Waits Below
+  with its own line.
+- **The order follows the story.** The I to IV sequence moved from the foot of the page to straight after
+  Corvus. Anathema's fire sits directly under the first Anathema picture, as one pinned dissolve.
+- **No picture twice, and no dull ones.** The goat demons in the street (`goat-04`) had been used twice and is
+  now nowhere on the home page; the cold courtyard (`goat-01`) is deleted. The World got the goat hurling fire
+  (`goat-14`) and the street in flames (`goat-03`). `scripts/check.mjs` fails if a picture is used twice.
+- **The verse closes the story.** It moved from the Harrowing (now mid-page) to the end of The World, the last
+  thing before the trailer. This was the lead's call, not the owner's; it is one key in `content.js` (`closing`).
+- The marks and the clip follow the timeline, not the scroll: a scrubbed timeline trails the scroll, so reading
+  its time in ScrollTrigger's `onUpdate` leaves them one step behind when the scrolling stops. Use the timeline's
+  own `onUpdate`.
+
 **St. Michael** replaced the earlier Battle Angel on the home page (owner's direction, Dec 9). There is no in-engine
-capture of him yet, so both pictures come from the cinematics and are labelled Cinematic:
+capture of him yet, so both pictures come from the cinematics:
 
 - `st-michael` (The Harrowing, "Summon angels"): the frame at 3.6 s of `michael_close_ue_t1.mp4` (trailer clips folder) at its native
   2560 x 1440, untouched.
@@ -105,8 +129,15 @@ capture of him yet, so both pictures come from the cinematics and are labelled C
 - An in-engine capture of St. Michael should replace both when one exists. He is not in the press kit, which
   holds in-engine captures only.
 
+**The lightning scroll** (`media/lightning-*`, Corvus's second line) is two trailer clips joined with a half-second
+dissolve: the cast (`cast_minimax_h3_t1.mp4`, 2560 x 1440, its first 3.25 s) and the strike
+(`strike_seedance_2_5_t1.mp4`, 1920 x 1080, from 0.17 s to 3.6 s, enlarged to match). Built by
+`scripts/build-video.sh lightning`; its poster is the cast at 2.25 s. Both clips were made with video models
+(their file names say which), not captured in the game, and this is the only place the page uses the trailer
+beyond its opening.
+
 Known limits: the cinematic clips are 1080p (1440p for the chasm), so the fall is softer than the 4K stills on a
-dense screen; nothing is enlarged in the build. The fall needs AVIF (Safari 16+); older browsers get
+dense screen; nothing is enlarged in the build except the strike half of the lightning clip. The fall needs AVIF (Safari 16+); older browsers get
 the storyboard. One shot of the trailer's fall has a glitch in its first second (the shield turns into a white
 sheet), so the cut enters that clip at 1.15 s.
 

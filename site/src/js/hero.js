@@ -67,7 +67,7 @@ function intro({ reduced }) {
   root.classList.add('intro-on');
   const letters = gsap.utils.toArray('.wordmark__l');
   const lintels = gsap.utils.toArray('.lintel');
-  const rest = ['.wordmark__sub', '.hero__tagline .mask__in', '.hero__cta', '.hero__controls', '.hero__tag'];
+  const rest = ['.wordmark__sub', '.hero__tagline .mask__in', '.hero__cta', '.hero__controls'];
 
   // Late script (slow connection) or reduced motion: show everything, no sequence.
   if (reduced || performance.now() > 3200) {
@@ -93,5 +93,5 @@ function intro({ reduced }) {
     .fromTo('.hero__cta',
       { opacity: 1, y: 14, clipPath: 'inset(0% 0% 100% 0%)' },
       { y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power3.out', clearProps: 'clipPath' }, 2.2)
-    .fromTo(['.hero__controls', '.hero__tag'], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 2.6);
+    .fromTo('.hero__controls', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 2.6);
 }

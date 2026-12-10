@@ -80,12 +80,6 @@
 }
 .fall__place .mask { padding-block: 0.12em; margin-block: -0.12em; }
 
-/* What each picture is. In the storyboard every still carries its own tag; live, one pair sits on the stage
-   and changes as the film gives way to the game. */
-.fall__tags,
-.fall__beat-tag { position: absolute; left: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); z-index: 3; }
-.fall__tag--cine { display: none; }
-
 /* ---- Live ---- */
 
 .fall--live { height: 640vh; }
@@ -169,10 +163,6 @@
   background: var(--halo);
   box-shadow: 0 0 10px rgba(230, 197, 130, 0.6);
 }
-
-.fall--live .fall__beat-tag { display: none; }
-.fall--live .fall__tag--cine { display: inline-flex; }
-.fall--live .fall__tag--engine { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
 
 @media (max-width: 760px) {
   .fall--live { height: 560vh; }
