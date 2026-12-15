@@ -87,7 +87,7 @@ export function footer(content, { home = '' } = {}) {
         <li><a href="/press/">${esc(f.pressLabel)}</a></li>
         <li><a href="mailto:${esc(press.contactEmail)}">${esc(f.contactLabel)}</a></li>
       </ul>
-      <p class="footer__legal">&copy; ${site.year} ${esc(site.studio)}. ${esc(f.rights)} · <a href="https://michaelhammillconsulting.com/" style="color:inherit;text-decoration:underline">Michael Hammill Consulting</a></p>
+      <p class="footer__legal">&copy; ${site.year} ${esc(site.studio)}. ${esc(f.rights)} · <a href="https://michaelhammillconsulting.com/" style="color:inherit;text-decoration:underline;text-underline-offset:.2em">Michael Hammill Consulting</a></p>
     </div>
   </footer>`;
 }
